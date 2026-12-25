@@ -544,64 +544,86 @@ export default {
           });
         }
         const phone = String(existing.fields.phone?.stringValue || "").replace(/[^a-zA-Z0-9_-]/g, "");
-        if (phone) {
-          const tokDocs = await firestoreListCollection(env.FIREBASE_PROJECT_ID, accessToken, `users/follower_${phone}/pushTokens`, 50).catch(() => []);
-          await Promise.all(
-            tokDocs.map((td) =>
-              firestoreSetDoc(env.FIREBASE_PROJECT_ID, accessToken, `users/follower_${phone}/pushTokens/${td.name.split("/").pop()}`, {
-                ...(td.fields || {}),
-                active: { booleanValue: false },
-                unfollowed: { booleanValue: true },
-                updatedAt: { timestampValue: nowIso }
-              }).catch(() => {})
-            )
-          );
-        }
+        const candidateUserIds = Array.from(
+          new Set([
+            phone ? `follower_${phone}` : "",
+            `follower_${followerKey}`
+          ].filter(Boolean))
+        );
+        await Promise.all(
+          candidateUserIds.map(async (uid) => {
+            const tokDocs = await firestoreListCollection(env.FIREBASE_PROJECT_ID, accessToken, `users/${uid}/pushTokens`, 50).catch(() => []);
+            await Promise.all(
+              tokDocs.map((td) =>
+                firestoreSetDoc(env.FIREBASE_PROJECT_ID, accessToken, `users/${uid}/pushTokens/${td.name.split("/").pop()}`, {
+                  ...(td.fields || {}),
+                  active: { booleanValue: false },
+                  unfollowed: { booleanValue: true },
+                  updatedAt: { timestampValue: nowIso }
+                }).catch(() => {})
+              )
+            );
+          })
+        );
         return jsonResponse({ ok: true, followerKey }, 200, request, env);
       }
 
       if (url.pathname.endsWith("/api/push/register")) {
-        const userId = String(body.userId || "").trim();
         const token = String(body.token || "").trim();
         const tokenId = String(body.tokenId || "").trim();
-        if (!userId || !token || !tokenId || !/^(follower_|guest_)[a-zA-Z0-9_-]{6,64}$/.test(userId)) {
-          return jsonResponse({ ok: false, error: "Invalid subscriber payload." }, 400, request, env);
+        const followerKey = String(body.followerKey || "").trim();
+        const followerProof = String(body.followerProof || "").trim();
+
+        if (!token || !tokenId || !/^[a-zA-Z0-9_-]{8,128}$/.test(tokenId)) {
+          return jsonResponse({ ok: false, error: "Invalid push token payload." }, 400, request, env);
         }
-        const existingTok = await firestoreGetDoc(env.FIREBASE_PROJECT_ID, accessToken, `users/${userId}/pushTokens/${tokenId}`);
-        if (existingTok && existingTok.fields) {
-          const validSub = await verifyProof(env, userId, body.subscriberProof);
-          if (!validSub) {
-            return jsonResponse({ ok: false, error: "Unauthorized token update." }, 403, request, env);
-          }
+        if (!followerKey || !followerProof || !(await verifyProof(env, followerKey, followerProof))) {
+          return jsonResponse({ ok: false, error: "Please follow the community first to enable push notifications." }, 403, request, env);
         }
+
+        const existingFollower = await firestoreGetDoc(env.FIREBASE_PROJECT_ID, accessToken, `community_followers/${followerKey}`);
+        if (!existingFollower || !existingFollower.fields || existingFollower.fields.active?.booleanValue === false) {
+          return jsonResponse({ ok: false, error: "Only active followers can register for push notifications." }, 403, request, env);
+        }
+
+        const phone = String(existingFollower.fields.phone?.stringValue || "").replace(/[^a-zA-Z0-9_-]/g, "");
+        const canonicalUserId = phone ? `follower_${phone}` : `follower_${followerKey}`;
+        const existingTok = await firestoreGetDoc(env.FIREBASE_PROJECT_ID, accessToken, `users/${canonicalUserId}/pushTokens/${tokenId}`);
+
         const nowIso = new Date().toISOString();
-        const verifiedFollowerKey =
-          body.followerKey && body.followerProof && (await verifyProof(env, String(body.followerKey), String(body.followerProof)))
-            ? String(body.followerKey).trim()
-            : "";
         const tokenFields = {
           token: { stringValue: token },
           tokenId: { stringValue: tokenId },
-          userId: { stringValue: userId },
+          userId: { stringValue: canonicalUserId },
+          followerKey: { stringValue: followerKey },
           active: { booleanValue: true },
           unfollowed: { booleanValue: false },
           platform: { stringValue: String(body.platform || "web").slice(0, 60) },
           updatedAt: { timestampValue: nowIso },
           createdAt: { timestampValue: existingTok?.fields?.createdAt?.timestampValue || nowIso }
         };
-        if (verifiedFollowerKey) {
-          tokenFields.followerKey = { stringValue: verifiedFollowerKey };
-        }
-        await firestoreSetDoc(env.FIREBASE_PROJECT_ID, accessToken, `users/${userId}/pushTokens/${tokenId}`, tokenFields);
-        const subscriberProof = await signProof(env, userId);
-        return jsonResponse({ ok: true, userId, tokenId, subscriberProof }, 200, request, env);
+        await firestoreSetDoc(env.FIREBASE_PROJECT_ID, accessToken, `users/${canonicalUserId}/pushTokens/${tokenId}`, tokenFields);
+        const subscriberProof = await signProof(env, canonicalUserId);
+        return jsonResponse({ ok: true, userId: canonicalUserId, tokenId, followerKey, subscriberProof }, 200, request, env);
       }
 
       if (url.pathname.endsWith("/api/push/unregister")) {
         const userId = String(body.userId || "").trim();
         const tokenId = String(body.tokenId || "").trim();
         const subscriberProof = String(body.subscriberProof || "").trim();
-        if (!(await verifyProof(env, userId, subscriberProof))) {
+        const followerKey = String(body.followerKey || "").trim();
+        const followerProof = String(body.followerProof || "").trim();
+
+        const validSub = userId && subscriberProof && (await verifyProof(env, userId, subscriberProof));
+        let validFollower = false;
+        if (!validSub && followerKey && followerProof && (await verifyProof(env, followerKey, followerProof))) {
+          const existingFollower = await firestoreGetDoc(env.FIREBASE_PROJECT_ID, accessToken, `community_followers/${followerKey}`);
+          const phone = String(existingFollower?.fields?.phone?.stringValue || "").replace(/[^a-zA-Z0-9_-]/g, "");
+          if (userId === `follower_${followerKey}` || (phone && userId === `follower_${phone}`)) {
+            validFollower = true;
+          }
+        }
+        if (!validSub && !validFollower) {
           return jsonResponse({ ok: false, error: "Invalid subscriber ownership proof." }, 403, request, env);
         }
         const existingTok = await firestoreGetDoc(env.FIREBASE_PROJECT_ID, accessToken, `users/${userId}/pushTokens/${tokenId}`);

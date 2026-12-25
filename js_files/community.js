@@ -488,7 +488,9 @@ window.unfollowCommunityUser = async function() {
         });
         if (!res.ok) return false;
         localStorage.setItem("fch_is_following", "false");
+        localStorage.removeItem("fch_fcm_token");
         fetchWorkerPublicMembers();
+        window.dispatchEvent(new CustomEvent("fch:follower-changed"));
         return true;
     } catch (err) {
         console.warn("Unfollow failed:", err);
@@ -544,6 +546,7 @@ window.addFollower = async function() {
             localStorage.setItem("fch_is_following", "true");
         } catch (e) {}
         fetchWorkerPublicMembers();
+        window.dispatchEvent(new CustomEvent("fch:follower-changed"));
         
         const popup = document.getElementById('followPopup');
         if (popup) popup.style.display = 'none';
@@ -627,3 +630,99 @@ window.addEventListener('keydown', function(event) {
         }
     }
 });
+
+function syncCommunityPushUI() {
+    const btn = document.getElementById("communityPushBtn");
+    const statusEl = document.getElementById("communityPushStatus");
+    if (!btn || !statusEl) return;
+
+    const status = window.FCHPush && typeof window.FCHPush.getPushStatus === "function"
+        ? window.FCHPush.getPushStatus()
+        : null;
+
+    if (!status) {
+        btn.innerHTML = '<i class="fas fa-bell" aria-hidden="true"></i> <span>Enable Notifications</span>';
+        statusEl.textContent = "";
+        return;
+    }
+
+    btn.className = "community-push-btn is-" + status.state;
+    statusEl.className = "community-push-status is-" + status.state;
+
+    if (status.state === "enabled") {
+        btn.innerHTML = '<i class="fas fa-check-circle" aria-hidden="true"></i> <span>Notifications Enabled ✓</span>';
+        statusEl.textContent = "Notifications Enabled ✓ — You will receive alerts when new courses are published.";
+    } else if (status.state === "denied") {
+        btn.innerHTML = '<i class="fas fa-ban" aria-hidden="true"></i> <span>Permission Blocked</span>';
+        statusEl.textContent = status.detail;
+    } else if (status.state === "unsupported") {
+        btn.innerHTML = '<i class="fas fa-bell-slash" aria-hidden="true"></i> <span>Notifications Not Supported</span>';
+        statusEl.textContent = status.detail;
+    } else if (status.state === "not-following") {
+        btn.innerHTML = '<i class="fas fa-bell" aria-hidden="true"></i> <span>Enable Notifications</span>';
+        statusEl.textContent = "Follow First to Enable Notifications — Click '+ Follow Me' above to join the community.";
+    } else {
+        btn.innerHTML = '<i class="fas fa-bell" aria-hidden="true"></i> <span>Enable Notifications</span>';
+        statusEl.textContent = "You're following! Click 'Enable Notifications' to get new course alerts.";
+    }
+}
+
+function initCommunityPushUI() {
+    const btn = document.getElementById("communityPushBtn");
+    const statusEl = document.getElementById("communityPushStatus");
+    if (!btn || !statusEl) return;
+
+    syncCommunityPushUI();
+    window.addEventListener("fch:push-status-changed", syncCommunityPushUI);
+    window.addEventListener("fch:follower-changed", syncCommunityPushUI);
+
+    btn.addEventListener("click", async () => {
+        const status = window.FCHPush && typeof window.FCHPush.getPushStatus === "function"
+            ? window.FCHPush.getPushStatus()
+            : null;
+        if (!status) return;
+
+        if (status.state === "not-following") {
+            statusEl.className = "community-push-status is-not-following";
+            statusEl.textContent = "Follow First to Enable Notifications — Please join the community using '+ Follow Me' first.";
+            if (typeof window.openPopup === "function") {
+                window.openPopup();
+            }
+            return;
+        }
+        if (status.state === "unsupported" || status.state === "denied") {
+            statusEl.textContent = status.detail;
+            return;
+        }
+        if (status.state === "enabled") {
+            statusEl.className = "community-push-status is-enabled";
+            statusEl.textContent = "Notifications Enabled ✓ — Already active on this device.";
+            return;
+        }
+
+        btn.disabled = true;
+        btn.innerHTML = '<i class="fas fa-spinner fa-spin" aria-hidden="true"></i> <span>Enabling...</span>';
+        try {
+            const res = await window.FCHPush.enablePushNotifications();
+            if (res.ok) {
+                syncCommunityPushUI();
+                statusEl.className = "community-push-status is-enabled";
+                statusEl.textContent = "Success! Notifications Enabled ✓ — You will now receive follower course updates.";
+            } else {
+                syncCommunityPushUI();
+                statusEl.textContent = res.message || "Unable to enable notifications.";
+            }
+        } catch (err) {
+            syncCommunityPushUI();
+            statusEl.textContent = (err && err.message) ? err.message : "Unable to enable notifications.";
+        } finally {
+            btn.disabled = false;
+        }
+    });
+}
+
+if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", initCommunityPushUI);
+} else {
+    initCommunityPushUI();
+}

@@ -104,6 +104,109 @@ function getCopy() {
   };
 }
 
+function isIOSDevice() {
+  const ua = navigator.userAgent || "";
+  return (/iPad|iPhone|iPod/.test(ua) && !window.MSStream) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+}
+
+function isStandalonePWA() {
+  return Boolean(
+    (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) ||
+    window.navigator.standalone === true
+  );
+}
+
+export function isPushSupportedInBrowser() {
+  return Boolean("Notification" in window && "serviceWorker" in navigator && "PushManager" in window);
+}
+
+export function isActiveFollower() {
+  try {
+    return (
+      localStorage.getItem(STORAGE_KEYS.FOLLOWED) === "true" &&
+      Boolean(localStorage.getItem("fch_follower_key")) &&
+      Boolean(localStorage.getItem("fch_follower_proof"))
+    );
+  } catch (e) {
+    return false;
+  }
+}
+
+export function getPushStatus() {
+  const ios = isIOSDevice();
+  const standalone = isStandalonePWA();
+  const supported = isPushSupportedInBrowser();
+  const following = isActiveFollower();
+  const isAdminUser = Boolean(auth.currentUser && auth.currentUser.uid);
+
+  if (!supported) {
+    return {
+      state: "unsupported",
+      label: "Notifications Not Supported",
+      detail: ios && !standalone
+        ? "iOS Safari (16.4+): Tap Share → Add to Home Screen and open FreeCourseHub from your Home Screen to enable push notifications."
+        : "Your current browser does not support web push notifications. Try Chrome, Edge, or Firefox.",
+      isEnabled: false,
+      isFollower: following,
+      isIOS: ios,
+      isStandalone: standalone
+    };
+  }
+
+  if (Notification.permission === "denied") {
+    return {
+      state: "denied",
+      label: "Permission Blocked",
+      detail: "Notifications are blocked. Open your browser site settings (lock/tune icon in the address bar → Permissions → Notifications → Allow) and reload.",
+      isEnabled: false,
+      isFollower: following,
+      isIOS: ios,
+      isStandalone: standalone
+    };
+  }
+
+  if (!isAdminUser && !following) {
+    return {
+      state: "not-following",
+      label: "Follow First to Enable Notifications",
+      detail: "Join the FreeCourseHub community first to receive new course push notifications.",
+      isEnabled: false,
+      isFollower: false,
+      isIOS: ios,
+      isStandalone: standalone
+    };
+  }
+
+  const hasToken = Boolean(localStorage.getItem(STORAGE_KEYS.TOKEN));
+  if (Notification.permission === "granted" && hasToken) {
+    return {
+      state: "enabled",
+      label: "Notifications Enabled ✓",
+      detail: "Push notifications are active on this device.",
+      isEnabled: true,
+      isFollower: following,
+      isIOS: ios,
+      isStandalone: standalone
+    };
+  }
+
+  return {
+    state: "disabled",
+    label: "Enable Notifications",
+    detail: "Enable browser notifications to get instant alerts when new courses are published.",
+    isEnabled: false,
+    isFollower: following,
+    isIOS: ios,
+    isStandalone: standalone
+  };
+}
+
+function emitPushStatusChanged() {
+  try {
+    window.dispatchEvent(new CustomEvent("fch:push-status-changed", { detail: getPushStatus() }));
+  } catch (e) {}
+}
+
 function getOrCreateSubscriberId(followerPhone) {
   if (auth.currentUser && auth.currentUser.uid) {
     return auth.currentUser.uid;
@@ -114,15 +217,18 @@ function getOrCreateSubscriberId(followerPhone) {
     return id;
   }
   try {
-    let existing = localStorage.getItem(STORAGE_KEYS.SUBSCRIBER_ID);
-    if (!existing) {
-      existing = "guest_" + Date.now() + "_" + Math.random().toString(36).slice(2, 8);
-      localStorage.setItem(STORAGE_KEYS.SUBSCRIBER_ID, existing);
+    const existing = localStorage.getItem(STORAGE_KEYS.SUBSCRIBER_ID);
+    if (existing && existing.startsWith("follower_")) {
+      return existing;
     }
-    return existing;
-  } catch (e) {
-    return "guest_" + Date.now();
-  }
+    const followerKey = localStorage.getItem("fch_follower_key");
+    if (followerKey) {
+      const id = "follower_" + followerKey;
+      localStorage.setItem(STORAGE_KEYS.SUBSCRIBER_ID, id);
+      return id;
+    }
+  } catch (e) {}
+  return "";
 }
 
 async function hashTokenId(token) {
@@ -241,9 +347,39 @@ function showForegroundBanner({ title, body, targetUrl }) {
   setTimeout(() => toast.classList.remove("visible"), 7000);
 }
 
+async function deactivateTokenById(userId, tokenId) {
+  if (!userId || !tokenId) return;
+  try {
+    if (auth.currentUser && auth.currentUser.uid === userId) {
+      await setDoc(
+        doc(db, "users", userId, "pushTokens", tokenId),
+        { active: false, unfollowed: true, updatedAt: serverTimestamp() },
+        { merge: true }
+      );
+      return;
+    }
+    const cfg = getPushConfig();
+    const workerBase = String(cfg.workerUrl || "").trim().replace(/\/+$/, "");
+    if (!workerBase || workerBase.includes("YOUR_SUBDOMAIN")) return;
+    await fetch(`${workerBase}/api/push/unregister`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        userId,
+        tokenId,
+        subscriberProof: localStorage.getItem("fch_push_sub_proof") || "",
+        followerKey: localStorage.getItem("fch_follower_key") || "",
+        followerProof: localStorage.getItem("fch_follower_proof") || ""
+      })
+    }).catch(() => {});
+  } catch (e) {}
+}
+
 async function saveTokenToFirestore(token, meta = {}) {
-  const userId = getOrCreateSubscriberId(meta.followerPhone);
+  let userId = getOrCreateSubscriberId(meta.followerPhone);
   const tokenId = await hashTokenId(token);
+  const prevTokenId = localStorage.getItem(STORAGE_KEYS.TOKEN_ID) || "";
+  const prevUserId = localStorage.getItem(STORAGE_KEYS.SUBSCRIBER_ID) || "";
 
   if (auth.currentUser && auth.currentUser.uid === userId) {
     const payload = {
@@ -258,6 +394,11 @@ async function saveTokenToFirestore(token, meta = {}) {
     };
     await setDoc(doc(db, "users", userId, "pushTokens", tokenId), payload, { merge: true });
   } else {
+    const followerKey = localStorage.getItem("fch_follower_key") || "";
+    const followerProof = localStorage.getItem("fch_follower_proof") || "";
+    if (!followerKey || !followerProof) {
+      throw new Error("Please follow the community first to enable push notifications.");
+    }
     const cfg = getPushConfig();
     const workerBase = String(cfg.workerUrl || "").trim().replace(/\/+$/, "");
     if (!workerBase || workerBase.includes("YOUR_SUBDOMAIN")) {
@@ -267,12 +408,12 @@ async function saveTokenToFirestore(token, meta = {}) {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
-        userId,
+        userId: userId || `follower_${followerKey}`,
         token,
         tokenId,
         subscriberProof: localStorage.getItem("fch_push_sub_proof") || "",
-        followerKey: localStorage.getItem("fch_follower_key") || "",
-        followerProof: localStorage.getItem("fch_follower_proof") || "",
+        followerKey,
+        followerProof,
         platform: navigator.platform || "web"
       })
     });
@@ -280,22 +421,31 @@ async function saveTokenToFirestore(token, meta = {}) {
     if (!res.ok || !data.ok) {
       throw new Error(data.error || "Push token registration failed.");
     }
+    if (data.userId) {
+      userId = data.userId;
+    }
     if (data.subscriberProof) {
       try { localStorage.setItem("fch_push_sub_proof", data.subscriberProof); } catch (e) {}
     }
   }
 
+  // Clean up old rotated token on this browser so duplicate/stale tokens are not kept active
+  if (prevTokenId && prevTokenId !== tokenId && prevUserId) {
+    await deactivateTokenById(prevUserId, prevTokenId);
+  }
+
   try {
     localStorage.setItem(STORAGE_KEYS.TOKEN, token);
     localStorage.setItem(STORAGE_KEYS.TOKEN_ID, tokenId);
-    localStorage.setItem(STORAGE_KEYS.SUBSCRIBER_ID, userId);
+    if (userId) localStorage.setItem(STORAGE_KEYS.SUBSCRIBER_ID, userId);
   } catch (e) {}
   return { userId, tokenId };
 }
 
 export async function enablePushNotifications(meta = {}) {
-  if (!("Notification" in window)) {
-    return { ok: false, reason: "unsupported", message: "Push notifications are not supported in this browser." };
+  const currentStatus = getPushStatus();
+  if (!isPushSupportedInBrowser()) {
+    return { ok: false, reason: "unsupported", message: currentStatus.detail };
   }
   const cfg = getPushConfig();
   if (!isVapidConfigured(cfg.vapidKey)) {
@@ -305,16 +455,26 @@ export async function enablePushNotifications(meta = {}) {
       message: "Push notifications are not configured yet (missing VAPID Public Key in js_files/push-config.js)."
     };
   }
+  if (!auth.currentUser && !isActiveFollower() && !meta.followerPhone) {
+    return {
+      ok: false,
+      reason: "not-following",
+      message: "Please follow the community first to enable push notifications."
+    };
+  }
 
   let permission = Notification.permission;
   if (permission === "default") {
     permission = await Notification.requestPermission();
   }
   if (permission !== "granted") {
+    const blockedStatus = getPushStatus();
+    renderNotificationCenter();
+    emitPushStatusChanged();
     return {
       ok: false,
       reason: "denied",
-      message: "Notification permission was denied. You can enable it later in your browser settings."
+      message: blockedStatus.detail
     };
   }
 
@@ -334,6 +494,7 @@ export async function enablePushNotifications(meta = {}) {
 
   await saveTokenToFirestore(token, meta);
   renderNotificationCenter();
+  emitPushStatusChanged();
   if (window.FCHAnalytics) {
     window.FCHAnalytics.track("notification_permission_granted", { method: "fcm_web_push" }, "perm_granted");
   }
@@ -345,30 +506,14 @@ export async function disablePushNotifications() {
     const userId = localStorage.getItem(STORAGE_KEYS.SUBSCRIBER_ID);
     const tokenId = localStorage.getItem(STORAGE_KEYS.TOKEN_ID);
     if (userId && tokenId) {
-      if (auth.currentUser && auth.currentUser.uid === userId) {
-        await setDoc(
-          doc(db, "users", userId, "pushTokens", tokenId),
-          { active: false, unfollowed: true, updatedAt: serverTimestamp() },
-          { merge: true }
-        );
-      } else {
-        const cfg = getPushConfig();
-        const workerBase = String(cfg.workerUrl || "").trim().replace(/\/+$/, "");
-        const subscriberProof = localStorage.getItem("fch_push_sub_proof") || "";
-        if (workerBase && !workerBase.includes("YOUR_SUBDOMAIN") && subscriberProof) {
-          await fetch(`${workerBase}/api/push/unregister`, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ userId, tokenId, subscriberProof })
-          }).catch(() => {});
-        }
-      }
+      await deactivateTokenById(userId, tokenId);
     }
     localStorage.removeItem(STORAGE_KEYS.TOKEN);
   } catch (err) {
     console.warn("Disable push error:", err);
   }
   renderNotificationCenter();
+  emitPushStatusChanged();
 }
 
 export async function handleUnfollow() {
@@ -514,19 +659,63 @@ function resolveCourseTargetUrl(rawUrl) {
   return getRootPrefix() + rawUrl.replace(/^\.?\//, "");
 }
 
+function ensureFallbackBellStyles() {
+  if (document.getElementById("fchNotifFallbackStyles") || document.querySelector('link[href*="style.css"]')) return;
+  const style = document.createElement("style");
+  style.id = "fchNotifFallbackStyles";
+  style.textContent = `
+    .fch-notif-wrap{position:relative;display:inline-flex;align-items:center}
+    .fch-notif-bell{position:relative;width:38px;height:38px;border-radius:50%;border:1px solid var(--border,#e2e8f0);background:var(--bg-card,#fff);color:var(--text-primary,#0f172a);display:inline-flex;align-items:center;justify-content:center;font-size:15px;cursor:pointer;transition:.2s}
+    .fch-notif-bell:hover{border-color:var(--brand,#4f46e5);color:var(--brand,#4f46e5)}
+    .fch-notif-badge{position:absolute;top:-4px;right:-4px;min-width:18px;height:18px;padding:0 5px;border-radius:9999px;background:#ef4444;color:#fff;font-size:10.5px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;line-height:1}
+    .fch-notif-status-dot{position:absolute;bottom:1px;right:1px;width:9px;height:9px;border-radius:50%;border:2px solid var(--bg-card,#fff);background:#f59e0b}
+    .fch-notif-status-dot.is-enabled{background:#16a34a}
+    .fch-notif-status-dot.is-blocked{background:#dc2626}
+    .fch-notif-status-dot.is-unsupported{background:#94a3b8}
+    .fch-notif-dropdown{position:absolute;top:calc(100% + 10px);right:0;width:350px;max-width:calc(100vw - 24px);background:var(--bg-card,#fff);border:1px solid var(--border,#e2e8f0);border-radius:16px;box-shadow:0 20px 45px rgba(15,23,42,.18);z-index:3500;overflow:hidden}
+    .fch-notif-dropdown[hidden]{display:none!important}
+    .fch-notif-dd-head{padding:13px 16px;border-bottom:1px solid var(--border,#e2e8f0);display:flex;align-items:center;justify-content:space-between;font-size:14px;color:var(--text-primary,#0f172a)}
+    .fch-notif-push-banner{padding:12px 14px;border-bottom:1px solid var(--border,#e2e8f0);background:rgba(79,70,229,.05);display:flex;flex-direction:column;gap:8px}
+    .fch-notif-push-banner.is-enabled{background:rgba(22,163,74,.08)}
+    .fch-notif-push-banner.is-blocked{background:rgba(220,38,38,.08)}
+    .fch-notif-push-banner-top{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+    .fch-notif-push-status-label{font-size:12.5px;font-weight:700;color:var(--text-primary,#0f172a);display:inline-flex;align-items:center;gap:6px}
+    .fch-notif-push-banner-desc{margin:0;font-size:11.5px;line-height:1.45;color:var(--text-muted,#64748b)}
+    .fch-notif-push-action-btn{padding:6px 12px;border-radius:9999px;border:none;background:var(--brand,#4f46e5);color:#fff;font-size:11.5px;font-weight:700;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:5px}
+    .fch-notif-push-action-btn.is-secondary{background:transparent;border:1px solid var(--border,#cbd5e1);color:var(--text-primary,#0f172a)}
+    .fch-notif-link-btn{background:none;border:none;color:var(--brand,#4f46e5);font-size:12px;font-weight:700;cursor:pointer;padding:0}
+    .fch-notif-dd-list{max-height:280px;overflow-y:auto}
+    .fch-notif-empty{padding:24px 16px;text-align:center;font-size:13px;color:var(--text-muted,#64748b)}
+    .fch-notif-item{display:flex;gap:10px;padding:12px 14px;border-bottom:1px solid var(--border,#e2e8f0)}
+    .fch-notif-thumb{width:60px;height:40px;border-radius:8px;object-fit:cover;flex-shrink:0}
+    .fch-notif-content{flex:1;min-width:0}
+    .fch-notif-content strong{display:block;font-size:13px;color:var(--text-primary,#0f172a);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .fch-notif-content p{margin:0 0 6px;font-size:12px;color:var(--text-muted,#64748b)}
+    .fch-notif-meta{display:flex;align-items:center;gap:10px;font-size:11px;color:var(--text-muted,#64748b)}
+    .fch-notif-view{color:var(--brand,#4f46e5);font-weight:700;text-decoration:none;margin-left:auto}
+    .fch-notif-del{background:none;border:none;color:var(--text-muted,#64748b);cursor:pointer;padding:2px}
+    .fch-notif-dd-foot{padding:10px 16px;background:var(--bg-main,#f8fafc);border-top:1px solid var(--border,#e2e8f0);display:flex;align-items:center;justify-content:space-between;gap:8px}
+    .fch-notif-all-link{font-size:12px;font-weight:700;color:var(--text-primary,#0f172a);text-decoration:none}
+    @media(max-width:600px){.fch-notif-dropdown{position:fixed;top:64px;left:12px;right:12px;width:auto;max-width:none}}
+  `;
+  document.head.appendChild(style);
+}
+
 function injectHeaderBell() {
   const path = String(window.location.pathname || "").toLowerCase();
   if (path.includes("admin-dashboard") || path.includes("admin-login")) return;
-  const navGroup = document.querySelector(".navbar .nav-right-group");
+  const navGroup = document.querySelector(".navbar .nav-right-group, .navbar .nav-right-tools");
   if (!navGroup || document.getElementById("fchNotifWrap")) return;
 
+  ensureFallbackBellStyles();
   const copy = getCopy();
   const wrap = document.createElement("div");
   wrap.id = "fchNotifWrap";
   wrap.className = "fch-notif-wrap";
   wrap.innerHTML = `
-    <button type="button" id="fchNotifBellBtn" class="fch-notif-bell" aria-label="${copy.notifTitle}" aria-expanded="false" aria-haspopup="true">
+    <button type="button" id="fchNotifBellBtn" class="fch-notif-bell" aria-label="${copy.notifTitle}" title="${copy.notifTitle}" aria-expanded="false" aria-haspopup="true">
       <i class="fas fa-bell"></i>
+      <span class="fch-notif-status-dot" id="fchNotifStatusDot" aria-hidden="true"></span>
       <span class="fch-notif-badge" id="fchNotifBadge" style="display:none;">0</span>
     </button>
     <div class="fch-notif-dropdown" id="fchNotifDropdown" hidden>
@@ -534,9 +723,16 @@ function injectHeaderBell() {
         <strong>${copy.notifTitle}</strong>
         <button type="button" class="fch-notif-link-btn" id="fchMarkAllReadBtn">${copy.markAll}</button>
       </div>
+      <div class="fch-notif-push-banner" id="fchNotifPushBanner">
+        <div class="fch-notif-push-banner-top">
+          <span class="fch-notif-push-status-label" id="fchNotifPushStatusLabel"></span>
+          <span id="fchNotifPushActionSlot"></span>
+        </div>
+        <p class="fch-notif-push-banner-desc" id="fchNotifPushStatusDesc"></p>
+      </div>
       <div class="fch-notif-dd-list" id="fchNotifDropdownList"></div>
       <div class="fch-notif-dd-foot">
-        <button type="button" class="fch-notif-link-btn" id="fchNotifPushToggleBtn"></button>
+        <span class="fch-notif-foot-hint" id="fchNotifFootHint"></span>
         <a href="${getRootPrefix()}sections/notifications.html" class="fch-notif-all-link">${copy.viewAll} →</a>
       </div>
     </div>
@@ -552,6 +748,7 @@ function injectHeaderBell() {
     const isOpen = !dropdown.hidden;
     dropdown.hidden = isOpen;
     bellBtn.setAttribute("aria-expanded", String(!isOpen));
+    if (!isOpen) renderPushBanner();
   });
 
   document.addEventListener("click", (e) => {
@@ -562,19 +759,92 @@ function injectHeaderBell() {
   });
 
   wrap.querySelector("#fchMarkAllReadBtn").addEventListener("click", () => markAllNotificationsRead());
+  renderPushBanner();
+}
 
-  wrap.querySelector("#fchNotifPushToggleBtn").addEventListener("click", async () => {
-    const isGrantedAndHasToken =
-      "Notification" in window &&
-      Notification.permission === "granted" &&
-      Boolean(localStorage.getItem(STORAGE_KEYS.TOKEN));
-    if (isGrantedAndHasToken) {
+function renderPushBanner() {
+  const status = getPushStatus();
+  const bellBtn = document.getElementById("fchNotifBellBtn");
+  const dot = document.getElementById("fchNotifStatusDot");
+  const banner = document.getElementById("fchNotifPushBanner");
+  const labelEl = document.getElementById("fchNotifPushStatusLabel");
+  const descEl = document.getElementById("fchNotifPushStatusDesc");
+  const actionSlot = document.getElementById("fchNotifPushActionSlot");
+  const footHint = document.getElementById("fchNotifFootHint");
+
+  if (bellBtn) {
+    bellBtn.setAttribute("title", status.label);
+    bellBtn.setAttribute("aria-label", `Notifications — ${status.label}`);
+  }
+  if (dot) {
+    dot.className = "fch-notif-status-dot " + (
+      status.state === "enabled" ? "is-enabled" :
+      status.state === "denied" ? "is-blocked" :
+      status.state === "unsupported" ? "is-unsupported" : "is-disabled"
+    );
+  }
+  if (footHint) {
+    footHint.textContent = status.state === "enabled" ? "Notifications Enabled ✓" : status.label;
+  }
+  if (!banner || !labelEl || !descEl || !actionSlot) return;
+
+  banner.className = "fch-notif-push-banner " + (
+    status.state === "enabled" ? "is-enabled" :
+    status.state === "denied" ? "is-blocked" :
+    status.state === "unsupported" ? "is-unsupported" : ""
+  );
+
+  const iconClass =
+    status.state === "enabled" ? "fas fa-check-circle" :
+    status.state === "denied" ? "fas fa-ban" :
+    status.state === "unsupported" ? "fas fa-info-circle" :
+    status.state === "not-following" ? "fas fa-user-plus" : "fas fa-bell";
+
+  labelEl.innerHTML = `<i class="${iconClass}" aria-hidden="true"></i> <span></span>`;
+  labelEl.querySelector("span").textContent = status.label;
+  descEl.textContent = status.detail;
+  actionSlot.innerHTML = "";
+
+  if (status.state === "disabled") {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "fch-notif-push-action-btn";
+    btn.innerHTML = '<i class="fas fa-bell"></i> Enable Notifications';
+    btn.addEventListener("click", async (e) => {
+      e.stopPropagation();
+      btn.disabled = true;
+      btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Enabling...';
+      try {
+        const res = await enablePushNotifications();
+        if (!res.ok) {
+          descEl.textContent = res.message || "Unable to enable notifications.";
+        }
+      } catch (err) {
+        descEl.textContent = (err && err.message) ? err.message : "Unable to enable notifications.";
+      } finally {
+        renderPushBanner();
+      }
+    });
+    actionSlot.appendChild(btn);
+  } else if (status.state === "enabled") {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "fch-notif-push-action-btn is-secondary";
+    btn.textContent = "Disable";
+    btn.addEventListener("click", async (e) => {
+      e.stopPropagation();
+      btn.disabled = true;
       await disablePushNotifications();
-    } else {
-      const res = await enablePushNotifications();
-      if (!res.ok) alert(res.message);
-    }
-  });
+      renderPushBanner();
+    });
+    actionSlot.appendChild(btn);
+  } else if (status.state === "not-following") {
+    const link = document.createElement("a");
+    link.href = `${getRootPrefix()}sections/contact.html#followers-section`;
+    link.className = "fch-notif-push-action-btn";
+    link.innerHTML = '<i class="fas fa-user-plus"></i> Follow First';
+    actionSlot.appendChild(link);
+  }
 }
 
 function renderNotificationCenter() {
@@ -588,11 +858,7 @@ function renderNotificationCenter() {
     badge.style.display = unreadCount > 0 ? "inline-flex" : "none";
   }
 
-  const pushToggleBtn = document.getElementById("fchNotifPushToggleBtn");
-  if (pushToggleBtn) {
-    const active = "Notification" in window && Notification.permission === "granted" && Boolean(localStorage.getItem(STORAGE_KEYS.TOKEN));
-    pushToggleBtn.textContent = active ? copy.enableToggle : copy.disabledToggle;
-  }
+  renderPushBanner();
 
   const ddList = document.getElementById("fchNotifDropdownList");
   if (ddList) {
@@ -676,11 +942,23 @@ onAuthStateChanged(auth, async (user) => {
     } catch (e) {}
   }
   previousAuthUid = user ? user.uid : null;
+  renderPushBanner();
+  emitPushStatusChanged();
 
-  // Refresh token if permission is already granted & user hasn't opted out
-  if ("Notification" in window && Notification.permission === "granted" && localStorage.getItem(STORAGE_KEYS.TOKEN)) {
+  // Refresh token silently only if permission is already granted, token exists, and user is admin or active follower
+  if (
+    isPushSupportedInBrowser() &&
+    Notification.permission === "granted" &&
+    localStorage.getItem(STORAGE_KEYS.TOKEN) &&
+    (user || isActiveFollower())
+  ) {
     enablePushNotifications().catch(() => {});
   }
+});
+
+window.addEventListener("fch:follower-changed", () => {
+  renderPushBanner();
+  emitPushStatusChanged();
 });
 
 // Expose global API for community.js & notifications.html
@@ -689,6 +967,9 @@ window.FCHPush = {
   disablePushNotifications,
   handleUnfollow,
   promptNotificationOptInAfterFollow,
+  getPushStatus,
+  isActiveFollower,
+  isPushSupportedInBrowser,
   markNotificationRead,
   markAllNotificationsRead,
   deleteLocalNotification,

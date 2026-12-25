@@ -94,11 +94,26 @@
 
       function syncPushBtn() {
         if (!pushBtn) return;
-        const active = "Notification" in window && Notification.permission === "granted" && Boolean(localStorage.getItem("fch_fcm_token"));
-        pushBtn.innerHTML = active
-          ? '<i class="fas fa-bell-slash"></i> <span>Disable Push Notifications</span>'
-          : '<i class="fas fa-bell"></i> <span>Enable Push Notifications</span>';
-        pushBtn.className = active ? "fch-push-btn-sec" : "fch-push-btn-pri";
+        const st = window.FCHPush && typeof window.FCHPush.getPushStatus === "function"
+          ? window.FCHPush.getPushStatus()
+          : null;
+        if (st && st.state === "enabled") {
+          pushBtn.innerHTML = '<i class="fas fa-check-circle"></i> <span>Notifications Enabled ✓ (Disable)</span>';
+          pushBtn.className = "fch-push-btn-sec";
+        } else if (st && st.state === "not-following") {
+          pushBtn.innerHTML = '<i class="fas fa-user-plus"></i> <span>Follow First to Enable Notifications</span>';
+          pushBtn.className = "fch-push-btn-pri";
+        } else if (st && (st.state === "denied" || st.state === "unsupported")) {
+          pushBtn.innerHTML = `<i class="fas fa-ban"></i> <span>${st.label}</span>`;
+          pushBtn.className = "fch-push-btn-sec";
+          if (statusEl) {
+            statusEl.textContent = st.detail;
+            statusEl.style.display = "block";
+          }
+        } else {
+          pushBtn.innerHTML = '<i class="fas fa-bell"></i> <span>Enable Notifications</span>';
+          pushBtn.className = "fch-push-btn-pri";
+        }
       }
 
       function renderPageNotifications() {
@@ -165,7 +180,13 @@
           } else {
             const res = await window.FCHPush.enablePushNotifications();
             if (statusEl) {
-              statusEl.textContent = res.ok ? "Push notifications enabled!" : res.message;
+              if (res.ok) {
+                statusEl.textContent = "Notifications Enabled ✓";
+              } else if (res.reason === "not-following") {
+                statusEl.innerHTML = 'Follow First to Enable Notifications — <a href="./contact.html#followers-section" style="color:inherit;text-decoration:underline;font-weight:700;">Join Community →</a>';
+              } else {
+                statusEl.textContent = res.message;
+              }
               statusEl.style.display = "block";
             }
           }

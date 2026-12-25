@@ -107,8 +107,14 @@
 </span>
 </div>
 <div class="followers-container" id="followerGrid"></div>
-<div style="text-align: center; margin-top: 10px;">
-<button class="follow-btn" onclick="openPopup()">+ Follow Me</button>
+<div class="community-actions-wrap">
+  <div class="community-actions-row">
+    <button class="follow-btn" id="communityFollowBtn" onclick="openPopup()">+ Follow Me</button>
+    <button type="button" class="community-push-btn" id="communityPushBtn">
+      <i class="fas fa-bell" aria-hidden="true"></i> <span>Enable Notifications</span>
+    </button>
+  </div>
+  <div class="community-push-status" id="communityPushStatus" role="status" aria-live="polite"></div>
 </div>
 </section>
 <!-- Follower Join Modal Popup (Original Untouched) -->
