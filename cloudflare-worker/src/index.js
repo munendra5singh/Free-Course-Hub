@@ -317,13 +317,35 @@ async function queryActivePushTokens(projectId, accessToken, batchSize, cursorDo
   const docs = [];
   for (const row of rows) {
     if (row.document && row.document.fields && row.document.fields.token) {
+      const docName = row.document.name;
+      const parts = docName.split("/");
+      const usersIdx = parts.lastIndexOf("users");
+      const parsedUid = usersIdx >= 0 && parts[usersIdx + 1] ? parts[usersIdx + 1] : "";
       docs.push({
-        docName: row.document.name,
+        docName,
+        userId: row.document.fields.userId?.stringValue || parsedUid,
+        followerKey: row.document.fields.followerKey?.stringValue || "",
+        unfollowed: row.document.fields.unfollowed?.booleanValue === true,
         token: row.document.fields.token.stringValue
       });
     }
   }
   return docs;
+}
+
+async function getActiveFollowerSets(projectId, accessToken) {
+  const docs = await firestoreListCollection(projectId, accessToken, "community_followers", 300);
+  const activeFollowerUserIds = new Set();
+  const activeFollowerKeys = new Set();
+  for (const d of docs) {
+    const f = d.fields || {};
+    if (f.active?.booleanValue === false) continue;
+    const key = f.followerKey?.stringValue || d.name.split("/").pop();
+    if (key) activeFollowerKeys.add(key);
+    const phone = String(f.phone?.stringValue || "").replace(/[^a-zA-Z0-9_-]/g, "");
+    if (phone) activeFollowerUserIds.add("follower_" + phone);
+  }
+  return { activeFollowerUserIds, activeFollowerKeys };
 }
 
 async function sendFcmV1Message(projectId, accessToken, token, payload) {
@@ -521,6 +543,20 @@ export default {
             updatedAt: { timestampValue: nowIso }
           });
         }
+        const phone = String(existing.fields.phone?.stringValue || "").replace(/[^a-zA-Z0-9_-]/g, "");
+        if (phone) {
+          const tokDocs = await firestoreListCollection(env.FIREBASE_PROJECT_ID, accessToken, `users/follower_${phone}/pushTokens`, 50).catch(() => []);
+          await Promise.all(
+            tokDocs.map((td) =>
+              firestoreSetDoc(env.FIREBASE_PROJECT_ID, accessToken, `users/follower_${phone}/pushTokens/${td.name.split("/").pop()}`, {
+                ...(td.fields || {}),
+                active: { booleanValue: false },
+                unfollowed: { booleanValue: true },
+                updatedAt: { timestampValue: nowIso }
+              }).catch(() => {})
+            )
+          );
+        }
         return jsonResponse({ ok: true, followerKey }, 200, request, env);
       }
 
@@ -539,7 +575,11 @@ export default {
           }
         }
         const nowIso = new Date().toISOString();
-        await firestoreSetDoc(env.FIREBASE_PROJECT_ID, accessToken, `users/${userId}/pushTokens/${tokenId}`, {
+        const verifiedFollowerKey =
+          body.followerKey && body.followerProof && (await verifyProof(env, String(body.followerKey), String(body.followerProof)))
+            ? String(body.followerKey).trim()
+            : "";
+        const tokenFields = {
           token: { stringValue: token },
           tokenId: { stringValue: tokenId },
           userId: { stringValue: userId },
@@ -548,7 +588,11 @@ export default {
           platform: { stringValue: String(body.platform || "web").slice(0, 60) },
           updatedAt: { timestampValue: nowIso },
           createdAt: { timestampValue: existingTok?.fields?.createdAt?.timestampValue || nowIso }
-        });
+        };
+        if (verifiedFollowerKey) {
+          tokenFields.followerKey = { stringValue: verifiedFollowerKey };
+        }
+        await firestoreSetDoc(env.FIREBASE_PROJECT_ID, accessToken, `users/${userId}/pushTokens/${tokenId}`, tokenFields);
         const subscriberProof = await signProof(env, userId);
         return jsonResponse({ ok: true, userId, tokenId, subscriberProof }, 200, request, env);
       }
@@ -727,7 +771,29 @@ export default {
         });
       }
 
-      const tokenDocs = await queryActivePushTokens(env.FIREBASE_PROJECT_ID, accessToken, batchSize, cursor);
+      const rawTokenDocs = await queryActivePushTokens(env.FIREBASE_PROJECT_ID, accessToken, batchSize, cursor);
+      const targetAudience = String(body.targetAudience || "all").trim().toLowerCase();
+      let candidateDocs = rawTokenDocs.filter((item) => !item.unfollowed);
+
+      if (targetAudience === "followers") {
+        const { activeFollowerUserIds, activeFollowerKeys } = await getActiveFollowerSets(env.FIREBASE_PROJECT_ID, accessToken);
+        candidateDocs = candidateDocs.filter(
+          (item) =>
+            activeFollowerUserIds.has(item.userId) ||
+            (item.followerKey && activeFollowerKeys.has(item.followerKey))
+        );
+      }
+
+      // Deduplicate by token string so the same device never gets duplicate pushes
+      const seenTokens = new Set();
+      const tokenDocs = [];
+      for (const item of candidateDocs) {
+        if (item.token && !seenTokens.has(item.token)) {
+          seenTokens.add(item.token);
+          tokenDocs.push(item);
+        }
+      }
+
       let sent = 0;
       let failed = 0;
       let invalidTokens = 0;
@@ -750,12 +816,13 @@ export default {
       });
       await Promise.all(cleanupPromises);
 
-      const hasMore = tokenDocs.length === batchSize;
-      const nextCursor = hasMore ? tokenDocs[tokenDocs.length - 1].docName : null;
+      const hasMore = rawTokenDocs.length === batchSize;
+      const nextCursor = hasMore ? rawTokenDocs[rawTokenDocs.length - 1].docName : null;
 
       await firestoreSetDoc(env.FIREBASE_PROJECT_ID, accessToken, `notificationEvents/${eventId}`, {
         eventId: { stringValue: eventId },
         courseId: { stringValue: courseId },
+        targetAudience: { stringValue: targetAudience },
         title: { stringValue: String(body.title || "") },
         sentCount: { integerValue: String(Number(body.prevSent || 0) + sent) },
         failedCount: { integerValue: String(Number(body.prevFailed || 0) + failed) },
