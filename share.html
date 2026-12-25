@@ -4,10 +4,13 @@
   <meta charset="utf-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
   <title>Explore Free Courses | FreeCourseHub</title>
+  <meta name="description" content="Access verified free online courses and learning paths in Web Dev, AI, Data Analytics, and Excel."/>
 
   <!-- Open Graph Meta Tags (Social Media Previews) -->
+  <link rel="canonical" href="https://freecoursehub.xyz/share.html"/>
   <meta property="og:type" content="website"/>
   <meta property="og:site_name" content="FreeCourseHub"/>
+  <meta property="og:url" content="https://freecoursehub.xyz/share.html"/>
   <meta property="og:title" content="Explore Free Courses & Categories | FreeCourseHub"/>
   <meta property="og:description" content="Access verified free online courses and learning paths in Web Dev, AI, Data Analytics, and Excel."/>
   <meta property="og:image" content="https://freecoursehub.xyz/preview.png"/>
@@ -57,7 +60,7 @@
 
       // 1. Agar Course ID aayi hai:
       if (courseId) {
-        destination = "sections/Courses.html?course=" + encodeURIComponent(courseId);
+        destination = "sections/course-player.html?id=" + encodeURIComponent(courseId);
       } 
       // 2. Agar Category Key aayi hai:
       else if (categoryKey) {

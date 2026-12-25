@@ -1,0 +1,9 @@
+User-agent: *
+Allow: /
+
+Disallow: /admin-login.html
+Disallow: /admin-dashboard.html
+Disallow: /offline.html
+Disallow: /share.html
+
+Sitemap: https://freecoursehub.xyz/sitemap.xml

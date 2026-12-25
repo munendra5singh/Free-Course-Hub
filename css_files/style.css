@@ -3327,21 +3327,32 @@ html { scroll-behavior: smooth; }
             top: 0;
             width: 100%;
             height: 100%;
+            align-items: center;
+            justify-content: center;
             background-color: rgba(0, 0, 0, 0.65);
             backdrop-filter: blur(4px);
+            overflow-y: auto;
+            padding: 16px;
+            box-sizing: border-box;
         }
 
         .contact-page .modal-content{
             background: #ffffff;
-            margin: 10% auto;
-            padding: 30px;
+            margin: 0;
+            padding: 24px 22px;
             border-radius: 20px;
-            width: 90%;
-            max-width: 420px;
+            width: min(calc(100vw - 32px), 400px);
+            max-width: 400px;
+            height: auto;
+            flex: 0 0 auto;
+            align-self: center;
+            max-height: calc(100dvh - 32px);
+            overflow-y: auto;
             position: relative;
             box-shadow: 0 20px 40px rgba(0, 0, 0, 0.25);
             text-align: center;
             border: 1px solid #e2e8f0;
+            box-sizing: border-box;
         }
 
         .contact-page .modal-content h3{
@@ -3832,6 +3843,39 @@ html { scroll-behavior: smooth; }
            11b. MOBILE VIEW (Image Top, 2 Cards/Row) (<=768px)
            ========================================================================== */
         @media screen and (max-width: 768px) {
+            html, body.contact-page {
+                overflow-x: hidden;
+                max-width: 100%;
+            }
+
+            .contact-page section,
+            .contact-page .contact-box,
+            .contact-page .social-section,
+            .contact-page .followers-section {
+                min-width: 0;
+                max-width: 100%;
+                box-sizing: border-box;
+            }
+
+            .contact-page .modal {
+                padding: 16px;
+            }
+
+            .contact-page .modal-content {
+                margin: 0;
+                padding: 20px 18px;
+                width: min(calc(100vw - 32px), 380px);
+                max-width: 380px;
+                height: auto;
+                flex: 0 0 auto;
+            }
+
+            .contact-page .modal-content h3 {
+                font-size: 19px;
+                margin-bottom: 14px;
+                padding-right: 24px;
+            }
+
             .contact-page .hero-container{
                 width: 94%;
                 margin: 15px auto 10px;
@@ -10402,7 +10446,7 @@ html { scroll-behavior: smooth; }
         inset: 0;
         background: rgba(2, 6, 23, 0.56);
         backdrop-filter: blur(2px);
-        z-index: 1090;
+        z-index: 12040 !important;
         opacity: 0;
         pointer-events: none;
         transition: opacity 0.25s ease;
@@ -10417,10 +10461,10 @@ html { scroll-behavior: smooth; }
         position: fixed;
         top: 0;
         left: 0;
-        width: min(88vw, 380px);
+        width: min(86vw, 350px);
         height: 100dvh;
         max-height: 100dvh;
-        z-index: 1100;
+        z-index: 12050 !important;
         border-right: 1px solid #e2e8f0;
         box-shadow: 12px 0 36px rgba(2, 6, 23, 0.22);
         transform: translateX(-100%);
@@ -10436,6 +10480,10 @@ html { scroll-behavior: smooth; }
 
     .player-page .lms-sidebar.mobile-drawer-open {
         transform: translateX(0);
+    }
+
+    .player-page .lms-sidebar.mobile-drawer-open ~ .lms-main-stage .player-stage-card {
+        visibility: hidden;
     }
 
     .player-page .lms-drawer-close-btn {
@@ -10568,15 +10616,32 @@ html { scroll-behavior: smooth; }
         font-size: 16px;
     }
 
+    .player-page,
+    .player-page .lms-workspace,
+    .player-page .lms-main-stage,
+    .player-page .lms-lesson-card,
+    .player-page .player-stage-card {
+        min-width: 0;
+        max-width: 100%;
+        box-sizing: border-box;
+    }
+
+    .player-page {
+        overflow-x: hidden;
+    }
+
     .player-page .lms-lesson-actions {
         width: 100%;
+        flex-wrap: wrap;
+        gap: 8px;
     }
 
     .player-page .lms-nav-btn,
     .player-page .lms-complete-btn {
-        flex: 1;
+        flex: 1 1 auto;
+        min-width: 0;
         justify-content: center;
-        padding: 10px 10px;
+        padding: 10px 8px;
         font-size: 12.5px;
     }
 }

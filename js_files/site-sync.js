@@ -12,6 +12,7 @@ import {
   where,
   orderBy,
   limit,
+  getDoc,
   getDocs,
   writeBatch,
   serverTimestamp,
@@ -942,5 +943,49 @@ window.FCHAdminDB = {
     requireAdminUser();
     await deleteDoc(doc(db, "feedback", feedbackId));
     await logActivity("Deleted Feedback", feedbackId, "Removed visitor feedback");
+  },
+
+  async createCourseInAppNotification(course) {
+    requireAdminUser();
+    const courseId = String((course && (course.id || course.name)) || "").trim();
+    if (!courseId) return null;
+    const eventId = "evt-" + courseId;
+    const notifRef = doc(db, "notifications", eventId);
+    const existing = await getDoc(notifRef);
+    if (existing.exists()) {
+      return { created: false, eventId };
+    }
+    const thumb = typeof FreeCourseYouTube !== "undefined"
+      ? FreeCourseYouTube.resolveCourseThumbnail(course)
+      : (course.img || "./preview.png");
+    const nowIso = new Date().toISOString();
+    await setDoc(notifRef, {
+      notificationId: eventId,
+      eventId,
+      courseId,
+      title: "New Course Available! 🎓",
+      body: `${course.name || courseId} is now live on FreeCourseHub. Start learning now!`,
+      thumbnail: thumb,
+      targetUrl: "./sections/course-player.html?id=" + encodeURIComponent(courseId),
+      createdAt: serverTimestamp(),
+      createdAtIso: nowIso
+    });
+    return { created: true, eventId };
+  },
+
+  async recordNotificationEvent(eventId, data) {
+    requireAdminUser();
+    const nowIso = new Date().toISOString();
+    await setDoc(doc(db, "notificationEvents", eventId), {
+      eventId,
+      courseId: String(data.courseId || "test"),
+      title: String(data.title || "Notification"),
+      sentCount: Number(data.sentCount || 0),
+      failedCount: Number(data.failedCount || 0),
+      invalidTokensCount: Number(data.invalidTokensCount || 0),
+      status: String(data.status || "completed"),
+      updatedAt: serverTimestamp(),
+      updatedAtIso: nowIso
+    }, { merge: true });
   }
 };

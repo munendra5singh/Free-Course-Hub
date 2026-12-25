@@ -659,7 +659,8 @@ export default {
       }
 
       // --- ADMIN-ONLY ENDPOINTS BELOW ---
-      if (!verifyAdminRequest(request, env)) {
+      const verifiedAdmin = await verifyFirebaseAdminBearer(request, env, accessToken);
+      if (!verifiedAdmin && !verifyAdminRequest(request, env)) {
         return jsonResponse({ ok: false, error: "Unauthorized administrator request." }, 401, request, env);
       }
 

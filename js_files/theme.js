@@ -172,7 +172,10 @@ window.addEventListener('scroll', () => {
 function mainScrollAndHighlight(courseId, shouldOpen) {
     const element = document.querySelector(`[data-id="${courseId}"]`);
     if (!element) {
-        console.error(`Course element with id "${courseId}" not found.`);
+        if (!mainScrollAndHighlight._retried) {
+            mainScrollAndHighlight._retried = true;
+            setTimeout(() => mainScrollAndHighlight(courseId, shouldOpen), 700);
+        }
         return;
     }
 

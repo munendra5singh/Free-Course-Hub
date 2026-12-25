@@ -1069,9 +1069,25 @@
   }
 
   async function dispatchCourseNotification(course) {
+    // 1. Always create the in-app Notification Box entry in Firestore (with duplicate check)
+    if (global.FCHAdminDB && typeof global.FCHAdminDB.createCourseInAppNotification === "function") {
+      try {
+        await global.FCHAdminDB.createCourseInAppNotification(course);
+      } catch (e) {
+        console.warn("In-app course notification error:", e);
+      }
+    }
+
     const { workerUrl, secret } = getWorkerConfigFromUI();
-    if (!workerUrl || workerUrl.includes("YOUR_SUBDOMAIN") || !secret) {
-      showToast("Course published! Configure Worker URL & Admin Secret in Notifications tab to send push alerts.", "error");
+    let idToken = "";
+    try {
+      if (currentAdminUser && typeof currentAdminUser.getIdToken === "function") {
+        idToken = await currentAdminUser.getIdToken();
+      }
+    } catch (e) {}
+
+    if (!workerUrl || workerUrl.includes("YOUR_SUBDOMAIN") || (!secret && !idToken)) {
+      showToast("Course published & added to website Notification Box!");
       return;
     }
 
@@ -1091,12 +1107,12 @@
       let guard = 0;
       while (hasMore && guard < 25) {
         guard += 1;
+        const headers = { "Content-Type": "application/json" };
+        if (secret) headers["X-Admin-Secret"] = secret;
+        if (idToken) headers["Authorization"] = "Bearer " + idToken;
         const res = await fetch(workerUrl, {
           method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            "X-Admin-Secret": secret
-          },
+          headers,
           body: JSON.stringify({
             eventId,
             courseId: course.id || course.name,
@@ -1125,9 +1141,9 @@
         hasMore = Boolean(data.hasMore);
         cursor = data.nextCursor || null;
       }
-      showToast(`Push notification sent! Delivered: ${totalSent}, Failed: ${totalFailed}`);
+      showToast(`Push accepted by FCM! Sent: ${totalSent}, Failed: ${totalFailed}`);
     } catch (err) {
-      showToast("Push notification error: " + (err && err.message ? err.message : "Worker unavailable"), "error");
+      showToast("In-app notification saved; push worker note: " + (err && err.message ? err.message : "Worker unavailable"), "error");
     }
   }
 
@@ -1737,7 +1753,14 @@
       const { workerUrl, secret } = getWorkerConfigFromUI();
       const adminToken = localStorage.getItem("fch_fcm_token") || "";
 
-      if (!workerUrl || workerUrl.includes("YOUR_SUBDOMAIN") || !secret) {
+      let idToken = "";
+      try {
+        if (currentAdminUser && typeof currentAdminUser.getIdToken === "function") {
+          idToken = await currentAdminUser.getIdToken();
+        }
+      } catch (e) {}
+
+      if (!workerUrl || workerUrl.includes("YOUR_SUBDOMAIN") || (!secret && !idToken)) {
         if (statusEl) {
           statusEl.textContent = "Please enter your deployed Cloudflare Worker URL and Admin Secret.";
           statusEl.style.color = "var(--adm-danger)";
@@ -1756,20 +1779,44 @@
 
       if (btn) btn.disabled = true;
       try {
+        const headers = { "Content-Type": "application/json" };
+        if (secret) headers["X-Admin-Secret"] = secret;
+        if (idToken) headers["Authorization"] = "Bearer " + idToken;
         const res = await fetch(workerUrl.replace(/\/$/, "") + "/send-test-notification", {
           method: "POST",
-          headers: { "Content-Type": "application/json", "X-Admin-Secret": secret },
+          headers,
           body: JSON.stringify({ adminToken })
         });
         const data = await res.json();
         if (!res.ok || !data.ok) throw new Error(data.error || "Test notification failed");
+        const evId = data.eventId || ("test-" + Date.now());
+        if (global.FCHAdminDB && typeof global.FCHAdminDB.recordNotificationEvent === "function") {
+          await global.FCHAdminDB.recordNotificationEvent(evId, {
+            courseId: "test",
+            title: "Test Notification (Admin Device)",
+            sentCount: 1,
+            failedCount: 0,
+            invalidTokensCount: 0,
+            status: "completed"
+          }).catch(() => {});
+        }
         if (statusEl) {
-          statusEl.textContent = "Test notification delivered by FCM! Check your Windows / foreground notification.";
+          statusEl.textContent = `Test notification accepted by FCM (${evId}). Check your device notification.`;
           statusEl.style.color = "var(--adm-success)";
           statusEl.style.display = "block";
         }
         renderNotificationManagement();
       } catch (err) {
+        if (global.FCHAdminDB && typeof global.FCHAdminDB.recordNotificationEvent === "function") {
+          await global.FCHAdminDB.recordNotificationEvent("test-fail-" + Date.now(), {
+            courseId: "test",
+            title: "Test Notification (Failed)",
+            sentCount: 0,
+            failedCount: 1,
+            invalidTokensCount: 0,
+            status: "failed"
+          }).catch(() => {});
+        }
         if (statusEl) {
           statusEl.textContent = err && err.message ? err.message : "Test notification failed.";
           statusEl.style.color = "var(--adm-danger)";
