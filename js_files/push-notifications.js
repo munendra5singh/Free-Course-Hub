@@ -271,6 +271,8 @@ async function saveTokenToFirestore(token, meta = {}) {
         token,
         tokenId,
         subscriberProof: localStorage.getItem("fch_push_sub_proof") || "",
+        followerKey: localStorage.getItem("fch_follower_key") || "",
+        followerProof: localStorage.getItem("fch_follower_proof") || "",
         platform: navigator.platform || "web"
       })
     });

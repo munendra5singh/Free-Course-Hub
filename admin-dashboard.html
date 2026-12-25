@@ -775,7 +775,7 @@
 
           <div class="adm-card">
             <div class="adm-card-head">
-              <h2 class="adm-card-title"><i class="fas fa-sliders-h"></i> Cloudflare Worker &amp; Test Notification</h2>
+              <h2 class="adm-card-title"><i class="fas fa-sliders-h"></i> Cloudflare Worker &amp; Push Dispatch</h2>
             </div>
             <div class="adm-form-grid">
               <div class="adm-field">
@@ -787,13 +787,30 @@
                 <input type="password" id="admNotifAdminSecret" class="adm-input" placeholder="Enter your ADMIN_SECRET to authorize push requests" autocomplete="off" />
               </div>
             </div>
-            <p id="admNotifStatusText" style="display:none; font-size:13px; font-weight:600; margin:0 0 12px;"></p>
+            <div class="adm-form-grid" style="margin-top:12px;">
+              <div class="adm-field">
+                <label for="admNotifTargetAudience">Target Audience</label>
+                <select id="admNotifTargetAudience" class="adm-select">
+                  <option value="test">Test Notification (Admin Device Only)</option>
+                  <option value="followers">All Followers (Eligible Registered Followers)</option>
+                </select>
+              </div>
+              <div class="adm-field">
+                <label for="admNotifTitle">Notification Title</label>
+                <input type="text" id="admNotifTitle" class="adm-input" placeholder="e.g. New Free Courses Added! 🎓" maxlength="140" />
+              </div>
+            </div>
+            <div class="adm-field" style="margin-top:12px;">
+              <label for="admNotifBody">Notification Message</label>
+              <textarea id="admNotifBody" class="adm-textarea" rows="2" placeholder="Write the notification message for your selected audience..." maxlength="500"></textarea>
+            </div>
+            <p id="admNotifStatusText" style="display:none; font-size:13px; font-weight:600; margin:10px 0 12px;"></p>
             <div class="adm-btn-row" style="justify-content:flex-end;">
               <button type="button" class="adm-btn adm-btn-secondary adm-btn-sm" id="admNotifEnableDeviceBtn">
                 <i class="fas fa-bell"></i> <span>Register Admin Device</span>
               </button>
               <button type="button" class="adm-btn adm-btn-primary adm-btn-sm" id="admNotifSendTestBtn">
-                <i class="fas fa-vial"></i> <span>Send Test Notification</span>
+                <i class="fas fa-paper-plane"></i> <span>Send Notification</span>
               </button>
             </div>
           </div>

@@ -1751,6 +1751,9 @@
       const statusEl = document.getElementById("admNotifStatusText");
       const btn = document.getElementById("admNotifSendTestBtn");
       const { workerUrl, secret } = getWorkerConfigFromUI();
+      const targetAudience = document.getElementById("admNotifTargetAudience")?.value || "test";
+      const customTitle = (document.getElementById("admNotifTitle")?.value || "").trim();
+      const customBody = (document.getElementById("admNotifBody")?.value || "").trim();
       const adminToken = localStorage.getItem("fch_fcm_token") || "";
 
       let idToken = "";
@@ -1768,57 +1771,134 @@
         }
         return;
       }
-      if (!adminToken) {
+
+      if (targetAudience === "test") {
+        if (!adminToken) {
+          if (statusEl) {
+            statusEl.textContent = "Click 'Register Admin Device' first to generate your device FCM token.";
+            statusEl.style.color = "var(--adm-danger)";
+            statusEl.style.display = "block";
+          }
+          return;
+        }
+
+        if (btn) btn.disabled = true;
+        try {
+          const headers = { "Content-Type": "application/json" };
+          if (secret) headers["X-Admin-Secret"] = secret;
+          if (idToken) headers["Authorization"] = "Bearer " + idToken;
+          const res = await fetch(workerUrl.replace(/\/$/, "") + "/send-test-notification", {
+            method: "POST",
+            headers,
+            body: JSON.stringify({
+              adminToken,
+              title: customTitle || undefined,
+              body: customBody || undefined
+            })
+          });
+          const data = await res.json();
+          if (!res.ok || !data.ok) throw new Error(data.error || "Test notification failed");
+          const evId = data.eventId || ("test-" + Date.now());
+          if (global.FCHAdminDB && typeof global.FCHAdminDB.recordNotificationEvent === "function") {
+            await global.FCHAdminDB.recordNotificationEvent(evId, {
+              courseId: "test",
+              title: customTitle || "Test Notification (Admin Device)",
+              sentCount: 1,
+              failedCount: 0,
+              invalidTokensCount: 0,
+              status: "completed"
+            }).catch(() => {});
+          }
+          if (statusEl) {
+            statusEl.textContent = `Test notification accepted by FCM (${evId}). Check your device notification.`;
+            statusEl.style.color = "var(--adm-success)";
+            statusEl.style.display = "block";
+          }
+          renderNotificationManagement();
+        } catch (err) {
+          if (global.FCHAdminDB && typeof global.FCHAdminDB.recordNotificationEvent === "function") {
+            await global.FCHAdminDB.recordNotificationEvent("test-fail-" + Date.now(), {
+              courseId: "test",
+              title: customTitle || "Test Notification (Failed)",
+              sentCount: 0,
+              failedCount: 1,
+              invalidTokensCount: 0,
+              status: "failed"
+            }).catch(() => {});
+          }
+          if (statusEl) {
+            statusEl.textContent = err && err.message ? err.message : "Test notification failed.";
+            statusEl.style.color = "var(--adm-danger)";
+            statusEl.style.display = "block";
+          }
+        } finally {
+          if (btn) btn.disabled = false;
+        }
+        return;
+      }
+
+      // All Followers (Eligible Registered Followers only)
+      if (!customTitle || !customBody) {
         if (statusEl) {
-          statusEl.textContent = "Click 'Register Admin Device' first to generate your device FCM token.";
+          statusEl.textContent = "Please enter both a Notification Title and Notification Message for All Followers.";
           statusEl.style.color = "var(--adm-danger)";
           statusEl.style.display = "block";
         }
         return;
       }
+      if (!global.confirm(`Send this push notification to all eligible active Followers?\n\nTitle: ${customTitle}`)) {
+        return;
+      }
 
       if (btn) btn.disabled = true;
+      const eventId = "followers-" + Date.now();
+      let cursor = null;
+      let totalSent = 0;
+      let totalFailed = 0;
+      let totalInvalid = 0;
+
       try {
-        const headers = { "Content-Type": "application/json" };
-        if (secret) headers["X-Admin-Secret"] = secret;
-        if (idToken) headers["Authorization"] = "Bearer " + idToken;
-        const res = await fetch(workerUrl.replace(/\/$/, "") + "/send-test-notification", {
-          method: "POST",
-          headers,
-          body: JSON.stringify({ adminToken })
-        });
-        const data = await res.json();
-        if (!res.ok || !data.ok) throw new Error(data.error || "Test notification failed");
-        const evId = data.eventId || ("test-" + Date.now());
-        if (global.FCHAdminDB && typeof global.FCHAdminDB.recordNotificationEvent === "function") {
-          await global.FCHAdminDB.recordNotificationEvent(evId, {
-            courseId: "test",
-            title: "Test Notification (Admin Device)",
-            sentCount: 1,
-            failedCount: 0,
-            invalidTokensCount: 0,
-            status: "completed"
-          }).catch(() => {});
+        let hasMore = true;
+        let guard = 0;
+        while (hasMore && guard < 25) {
+          guard += 1;
+          const headers = { "Content-Type": "application/json" };
+          if (secret) headers["X-Admin-Secret"] = secret;
+          if (idToken) headers["Authorization"] = "Bearer " + idToken;
+          const res = await fetch(workerUrl.replace(/\/$/, ""), {
+            method: "POST",
+            headers,
+            body: JSON.stringify({
+              eventId,
+              courseId: "followers-broadcast",
+              targetAudience: "followers",
+              title: customTitle,
+              body: customBody,
+              targetUrl: "./sections/Courses.html",
+              cursor,
+              batchSize: 20,
+              prevSent: totalSent,
+              prevFailed: totalFailed,
+              prevInvalid: totalInvalid
+            })
+          });
+          const data = await res.json();
+          if (!res.ok || !data.ok) throw new Error(data.error || "Followers broadcast failed");
+          totalSent += Number(data.sent || 0);
+          totalFailed += Number(data.failed || 0);
+          totalInvalid += Number(data.invalidTokens || 0);
+          hasMore = Boolean(data.hasMore);
+          cursor = data.nextCursor || null;
         }
         if (statusEl) {
-          statusEl.textContent = `Test notification accepted by FCM (${evId}). Check your device notification.`;
+          statusEl.textContent = `Followers broadcast completed (${eventId}) — Accepted by FCM: ${totalSent}, Failed: ${totalFailed}, Invalid cleaned: ${totalInvalid}.`;
           statusEl.style.color = "var(--adm-success)";
           statusEl.style.display = "block";
         }
         renderNotificationManagement();
       } catch (err) {
-        if (global.FCHAdminDB && typeof global.FCHAdminDB.recordNotificationEvent === "function") {
-          await global.FCHAdminDB.recordNotificationEvent("test-fail-" + Date.now(), {
-            courseId: "test",
-            title: "Test Notification (Failed)",
-            sentCount: 0,
-            failedCount: 1,
-            invalidTokensCount: 0,
-            status: "failed"
-          }).catch(() => {});
-        }
         if (statusEl) {
-          statusEl.textContent = err && err.message ? err.message : "Test notification failed.";
+          statusEl.textContent = err && err.message ? err.message : "Followers broadcast failed.";
           statusEl.style.color = "var(--adm-danger)";
           statusEl.style.display = "block";
         }
