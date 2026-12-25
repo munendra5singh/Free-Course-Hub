@@ -1,0 +1,1106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <title>Admin Dashboard | FreeCourseHub</title>
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="theme-color" content="#2563eb" />
+  <link rel="icon" type="image/png" sizes="32x32" href="favicon.png?v=20261225" />
+  <link rel="apple-touch-icon" sizes="180x180" href="image/icons/apple-touch-icon.png?v=20261225" />
+  <link rel="stylesheet" href="css_files/admin-portal.css" />
+  <link rel="stylesheet" href="css_files/announcements.css" />
+  <link rel="stylesheet" href="css_files/admin-feedback.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+</head>
+<body>
+  <!-- Auth Verification Gate -->
+  <div class="adm-auth-gate" id="admAuthGate" role="status" aria-live="polite">
+    <div class="adm-gate-spinner" aria-hidden="true"></div>
+    <p style="font-size: 14px; font-weight: 600; color: var(--adm-text-sec);">Verifying administrator session...</p>
+  </div>
+
+  <!-- Mobile Sidebar Backdrop -->
+  <div class="adm-backdrop" id="admSidebarBackdrop"></div>
+
+  <!-- Toast Notification -->
+  <div class="adm-toast" id="admToast" role="status" aria-live="polite">
+    <i class="fas fa-circle-check" id="admToastIcon"></i>
+    <span id="admToastText"></span>
+  </div>
+
+  <!-- Confirmation Modal -->
+  <div class="adm-modal-overlay" id="admConfirmModal" role="dialog" aria-modal="true" aria-labelledby="admConfirmTitle">
+    <div class="adm-modal-card">
+      <h3 id="admConfirmTitle" style="margin:0 0 8px; font-size:17px;">Confirm Action</h3>
+      <p id="admConfirmMsg" style="margin:0; font-size:14px; color:var(--adm-text-sec); line-height:1.5;"></p>
+      <div class="adm-modal-actions">
+        <button type="button" class="adm-btn adm-btn-secondary" id="admConfirmCancelBtn">Cancel</button>
+        <button type="button" class="adm-btn adm-btn-danger" id="admConfirmOkBtn">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Edit Category Modal -->
+  <div class="adm-modal-overlay" id="admCatEditModal" role="dialog" aria-modal="true" aria-labelledby="admCatEditTitle">
+    <div class="adm-modal-card">
+      <h3 id="admCatEditTitle" style="margin:0 0 14px; font-size:17px;">Edit Category</h3>
+      <form id="admCatEditForm">
+        <input type="hidden" id="admEditCatOldName" />
+        <input type="hidden" id="admEditCatId" />
+        <div class="adm-field">
+          <label for="admEditCatName">Category Name *</label>
+          <input type="text" id="admEditCatName" class="adm-input" required />
+        </div>
+        <div class="adm-field">
+          <label for="admEditCatIcon">Category Icon</label>
+          <select id="admEditCatIcon" class="adm-select">
+            <option value="fas fa-code">Code Icon</option>
+            <option value="fas fa-laptop-code">Programming Icon</option>
+            <option value="fas fa-robot">AI / Robot Icon</option>
+            <option value="fas fa-database">Database Icon</option>
+            <option value="fas fa-chart-line">Analytics Icon</option>
+            <option value="fas fa-paint-brush">Design Icon</option>
+            <option value="fas fa-briefcase">Career Icon</option>
+            <option value="fas fa-graduation-cap">Academic Icon</option>
+            <option value="fas fa-cloud">Cloud Icon</option>
+            <option value="fas fa-folder">Folder Icon</option>
+          </select>
+        </div>
+        <div class="adm-field">
+          <label for="admEditCatImage">Category Image URL (optional)</label>
+          <input type="url" id="admEditCatImage" class="adm-input" placeholder="https://example.com/category.jpg" />
+        </div>
+        <div class="adm-toggle-row" style="margin-top:8px;">
+          <div class="adm-toggle-info">
+            <strong>Visible on Public Website</strong>
+            <span>Show this category in public filters</span>
+          </div>
+          <label class="adm-switch">
+            <input type="checkbox" id="admEditCatVisible" checked />
+            <span class="adm-slider"></span>
+          </label>
+        </div>
+        <div class="adm-modal-actions">
+          <button type="button" class="adm-btn adm-btn-secondary" id="admCatEditCancelBtn">Cancel</button>
+          <button type="submit" class="adm-btn adm-btn-primary">Save Category</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Safe Delete Category Modal -->
+  <div class="adm-modal-overlay" id="admCatDeleteModal" role="dialog" aria-modal="true" aria-labelledby="admCatDelTitle">
+    <div class="adm-modal-card">
+      <h3 id="admCatDelTitle" style="margin:0 0 8px; font-size:17px;">Delete Category</h3>
+      <input type="hidden" id="admDelCatId" />
+      <input type="hidden" id="admDelCatName" />
+      <p id="admDelCatInfo" style="margin:0 0 12px; font-size:14px; color:var(--adm-text-sec); line-height:1.5;"></p>
+      <div class="adm-field" id="admDelCatReassignWrap" style="display:none;">
+        <label for="admDelCatReassignSelect">Reassign Courses To</label>
+        <select id="admDelCatReassignSelect" class="adm-select"></select>
+      </div>
+      <div class="adm-modal-actions">
+        <button type="button" class="adm-btn adm-btn-secondary" id="admDelCatCancelBtn">Cancel</button>
+        <button type="button" class="adm-btn adm-btn-danger" id="admDelCatConfirmBtn">Delete Category</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Admin Portal Shell -->
+  <div class="adm-shell" id="admPortalShell" style="display: none;">
+    <!-- Sidebar Navigation -->
+    <aside class="adm-sidebar" id="admSidebar" aria-label="Admin Navigation">
+      <div class="adm-sidebar-head">
+        <div class="adm-brand-box">
+          <img src="favicon.png" alt="FreeCourseHub" />
+          <div class="adm-brand-text">
+            <strong>FreeCourseHub</strong>
+            <span>LMS Admin Portal</span>
+          </div>
+        </div>
+        <button type="button" class="adm-sidebar-close" id="admSidebarClose" aria-label="Close navigation menu">
+          <i class="fas fa-times"></i>
+        </button>
+      </div>
+
+      <nav class="adm-nav-list">
+        <div class="adm-nav-group-label">Overview</div>
+        <button type="button" class="adm-nav-item active" data-tab="dashboard"><i class="fas fa-chart-pie"></i> <span>Dashboard</span></button>
+
+        <div class="adm-nav-group-label">Catalog</div>
+        <button type="button" class="adm-nav-item" data-tab="manage-courses"><i class="fas fa-book-open"></i> <span>Manage Courses</span></button>
+        <button type="button" class="adm-nav-item" data-tab="manage-categories"><i class="fas fa-tags"></i> <span>Categories</span></button>
+
+        <div class="adm-nav-group-label">Community &amp; Platform</div>
+        <button type="button" class="adm-nav-item" data-tab="contact-management">
+          <i class="fas fa-envelope"></i> <span>Contact &amp; Messages</span>
+          <span class="adm-nav-badge" id="admUnreadBadge" style="display:none;">0</span>
+        </button>
+        <button type="button" class="adm-nav-item" data-tab="followers">
+          <i class="fas fa-users"></i> <span>Followers</span>
+          <span class="adm-nav-badge neutral" id="admFollowerCountBadge" style="display:none;">0</span>
+        </button>
+        <button type="button" class="adm-nav-item" data-tab="notifications"><i class="fas fa-bell"></i> <span>Notifications</span></button>
+        <button type="button" class="adm-nav-item" data-tab="announcements"><i class="fas fa-bullhorn"></i> <span>Website Updates &amp; Announcements</span></button>
+        <button type="button" class="adm-nav-item" data-tab="feedback">
+          <i class="fas fa-comment-dots"></i> <span>Feedback Management</span>
+          <span class="adm-nav-badge" id="admFeedbackUnreadBadge" style="display:none;">0</span>
+        </button>
+        <button type="button" class="adm-nav-item" data-tab="settings"><i class="fas fa-cog"></i> <span>Settings</span></button>
+      </nav>
+
+      <div class="adm-sidebar-foot">
+        <div class="adm-user-card" title="Signed-in Administrator">
+          <i class="fas fa-user-shield" style="color:var(--adm-brand);"></i>
+          <span id="admSignedInEmailText">Administrator</span>
+        </div>
+        <a href="index.html" target="_blank" rel="noopener noreferrer" class="adm-btn adm-btn-secondary adm-btn-block">
+          <i class="fas fa-external-link-alt"></i> <span>View Public Website</span>
+        </a>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <div class="adm-main">
+      <header class="adm-topbar">
+        <div class="adm-topbar-left">
+          <button type="button" class="adm-menu-toggle" id="admMenuToggle" aria-label="Open navigation menu">
+            <i class="fas fa-bars"></i>
+          </button>
+          <div class="adm-header-titles">
+            <h1 class="adm-page-title" id="admPageTitle">Dashboard Overview</h1>
+            <p class="adm-page-sub" id="admPageSub">Monitor courses, categories, followers, and real-time platform activity.</p>
+          </div>
+        </div>
+        <div class="adm-topbar-actions">
+          <span class="adm-sync-pill" title="Real-time Firestore Sync Active">
+            <span class="adm-sync-dot"></span> Firestore Live
+          </span>
+          <button type="button" class="adm-btn adm-btn-secondary adm-btn-icon theme-toggle-btn" onclick="toggleTheme()" aria-label="Toggle theme">
+            <i class="fas fa-moon"></i>
+          </button>
+          <button type="button" class="adm-btn adm-btn-secondary" id="admLogoutBtn">
+            <i class="fas fa-sign-out-alt"></i> <span>Sign Out</span>
+          </button>
+        </div>
+      </header>
+
+      <main class="adm-content">
+        <!-- 1. DASHBOARD OVERVIEW -->
+        <section class="adm-tab-pane active" id="admTab-dashboard">
+          <div class="adm-kpi-grid">
+            <div class="adm-kpi">
+              <div class="adm-kpi-meta"><span>Total Courses</span><strong id="admStatTotalCourses">0</strong></div>
+              <div class="adm-kpi-icon"><i class="fas fa-book"></i></div>
+            </div>
+            <div class="adm-kpi">
+              <div class="adm-kpi-meta"><span>Published Courses</span><strong id="admStatPublished">0</strong></div>
+              <div class="adm-kpi-icon success"><i class="fas fa-check-circle"></i></div>
+            </div>
+            <div class="adm-kpi">
+              <div class="adm-kpi-meta"><span>Hidden Courses</span><strong id="admStatHidden">0</strong></div>
+              <div class="adm-kpi-icon warning"><i class="fas fa-eye-slash"></i></div>
+            </div>
+            <div class="adm-kpi">
+              <div class="adm-kpi-meta"><span>Categories</span><strong id="admStatCategories">0</strong></div>
+              <div class="adm-kpi-icon info"><i class="fas fa-tags"></i></div>
+            </div>
+            <div class="adm-kpi">
+              <div class="adm-kpi-meta"><span>Total Followers</span><strong id="admStatFollowers">0</strong></div>
+              <div class="adm-kpi-icon"><i class="fas fa-users"></i></div>
+            </div>
+            <div class="adm-kpi">
+              <div class="adm-kpi-meta"><span>Contact Messages</span><strong id="admStatMessages">0</strong></div>
+              <div class="adm-kpi-icon danger"><i class="fas fa-envelope"></i></div>
+            </div>
+          </div>
+
+          <div class="adm-card">
+            <div class="adm-card-head">
+              <h2 class="adm-card-title"><i class="fas fa-bolt"></i> Quick Actions</h2>
+            </div>
+            <div class="adm-quick-grid">
+              <button type="button" class="adm-btn adm-btn-primary" data-goto-tab="add-course"><i class="fas fa-plus"></i><span>Add New Course</span></button>
+              <button type="button" class="adm-btn adm-btn-secondary" data-goto-tab="manage-courses"><i class="fas fa-book-open"></i><span>Manage Courses</span></button>
+              <button type="button" class="adm-btn adm-btn-secondary" data-goto-tab="manage-categories"><i class="fas fa-folder-plus"></i><span>Categories</span></button>
+              <button type="button" class="adm-btn adm-btn-secondary" data-goto-tab="followers"><i class="fas fa-users"></i><span>Followers</span></button>
+              <button type="button" class="adm-btn adm-btn-secondary" data-goto-tab="contact-management"><i class="fas fa-inbox"></i><span>Messages</span></button>
+              <button type="button" class="adm-btn adm-btn-secondary" data-goto-tab="settings"><i class="fas fa-cog"></i><span>Settings</span></button>
+            </div>
+          </div>
+
+          <div class="adm-two-col">
+            <div class="adm-card">
+              <div class="adm-card-head">
+                <h2 class="adm-card-title"><i class="fas fa-clock"></i> Recent &amp; Updated Courses</h2>
+                <button type="button" class="adm-btn adm-btn-secondary adm-btn-sm" data-goto-tab="manage-courses">View All</button>
+              </div>
+              <div class="adm-list" id="admRecentCoursesList"></div>
+            </div>
+            <div class="adm-card">
+              <div class="adm-card-head">
+                <h2 class="adm-card-title"><i class="fas fa-history"></i> Recent Admin Activities</h2>
+              </div>
+              <div class="adm-list" id="admActivityList"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 2. ADD / EDIT COURSE -->
+        <section class="adm-tab-pane" id="admTab-add-course">
+          <div class="adm-section-banner">
+            <div>
+              <h2 id="admCourseFormHeading">Add New Course</h2>
+              <p>Complete the sections below to publish or update a course across the FreeCourseHub website.</p>
+            </div>
+            <button type="button" class="adm-btn adm-btn-secondary adm-btn-sm" id="admResetCourseFormBtn">
+              <i class="fas fa-rotate-left"></i> Reset Form
+            </button>
+          </div>
+
+          <form id="admCourseForm" novalidate>
+            <input type="hidden" id="admEditCourseId" value="" />
+
+            <!-- Section A: Basic Information -->
+            <div class="adm-form-section">
+              <div class="adm-form-sec-head">
+                <span class="adm-sec-badge">A</span>
+                <h3>Basic Information</h3>
+                <span>Title, language, category &amp; order</span>
+              </div>
+              <div class="adm-form-grid">
+                <div class="adm-field">
+                  <label for="admCourseName">Course Title *</label>
+                  <input type="text" id="admCourseName" class="adm-input" placeholder="e.g. Modern JavaScript Mastery" required />
+                </div>
+                <div class="adm-field">
+                  <label for="admCourseLang">Course Language *</label>
+                  <select id="admCourseLang" class="adm-select">
+                    <option value="Hindi">Hindi</option>
+                    <option value="English">English</option>
+                  </select>
+                </div>
+              </div>
+              <div class="adm-form-grid">
+                <div class="adm-field">
+                  <label for="admCourseCategory">Category *</label>
+                  <select id="admCourseCategory" class="adm-select" required></select>
+                  <div id="admInlineNewCatBox" style="display:none; gap:8px; margin-top:6px;">
+                    <input type="text" id="admInlineNewCatInput" class="adm-input" placeholder="New category name" />
+                    <button type="button" class="adm-btn adm-btn-primary" id="admInlineAddCatBtn">Add</button>
+                  </div>
+                </div>
+                <div class="adm-field">
+                  <label for="admCourseOrder">Display Order (lower = shown first)</label>
+                  <input type="number" id="admCourseOrder" class="adm-input" value="0" />
+                </div>
+              </div>
+            </div>
+
+            <!-- Section B: Course Details -->
+            <div class="adm-form-section">
+              <div class="adm-form-sec-head">
+                <span class="adm-sec-badge">B</span>
+                <h3>Course Details</h3>
+                <span>Description &amp; YouTube / Course URL</span>
+              </div>
+              <div class="adm-field">
+                <label for="admCourseDesc">Course Description *</label>
+                <textarea id="admCourseDesc" class="adm-textarea" placeholder="Write a clear summary of what learners will master..." required></textarea>
+              </div>
+              <div class="adm-field">
+                <label for="admCourseUrl">YouTube Video / Playlist URL or Course Link *</label>
+                <input type="url" id="admCourseUrl" class="adm-input" placeholder="https://www.youtube.com/playlist?list=..." required />
+                <div style="margin-top:4px;"><span class="adm-pill adm-pill-muted" id="admUrlDetectBadge">Enter a YouTube playlist/video URL or course link</span></div>
+              </div>
+            </div>
+
+            <!-- Section C: Publishing Settings -->
+            <div class="adm-form-section">
+              <div class="adm-form-sec-head">
+                <span class="adm-sec-badge">C</span>
+                <h3>Publishing Settings</h3>
+                <span>Visibility &amp; featured placement</span>
+              </div>
+              <div class="adm-form-grid">
+                <div class="adm-toggle-row">
+                  <div class="adm-toggle-info">
+                    <strong>Published Status</strong>
+                    <span>Show this course on the public website</span>
+                  </div>
+                  <label class="adm-switch">
+                    <input type="checkbox" id="admCourseVisible" checked />
+                    <span class="adm-slider"></span>
+                  </label>
+                </div>
+                <div class="adm-toggle-row">
+                  <div class="adm-toggle-info">
+                    <strong>Featured Course</strong>
+                    <span>Prioritize in featured catalog views</span>
+                  </div>
+                  <label class="adm-switch">
+                    <input type="checkbox" id="admCourseFeatured" />
+                    <span class="adm-slider"></span>
+                  </label>
+                </div>
+              </div>
+            </div>
+
+            <!-- Section D: Thumbnail Management -->
+            <div class="adm-form-section">
+              <div class="adm-form-sec-head">
+                <span class="adm-sec-badge">D</span>
+                <h3>Thumbnail Management</h3>
+                <span>Auto YouTube detection or custom upload</span>
+              </div>
+              <div style="display:flex; flex-wrap:wrap; gap:16px; margin-bottom:12px;">
+                <label style="display:inline-flex; align-items:center; gap:7px; font-size:13.5px; font-weight:600; cursor:pointer;">
+                  <input type="radio" name="admThumbMode" value="auto" id="admThumbAuto" checked />
+                  <span>Automatic YouTube Thumbnail</span>
+                </label>
+                <label style="display:inline-flex; align-items:center; gap:7px; font-size:13.5px; font-weight:600; cursor:pointer;">
+                  <input type="radio" name="admThumbMode" value="custom" id="admThumbCustom" />
+                  <span>Custom Thumbnail (URL or Upload)</span>
+                </label>
+              </div>
+
+              <div id="admCustomThumbFields" style="display:none; margin-bottom:12px;">
+                <div class="adm-form-grid">
+                  <div class="adm-field" style="margin-bottom:0;">
+                    <label for="admCustomThumbUrl">Thumbnail Image URL</label>
+                    <input type="url" id="admCustomThumbUrl" class="adm-input" placeholder="https://example.com/thumb.jpg" />
+                  </div>
+                  <div class="adm-field" style="margin-bottom:0;">
+                    <label for="admCustomThumbFile">Upload Image (Auto-Compressed)</label>
+                    <input type="file" id="admCustomThumbFile" class="adm-input" accept="image/*" />
+                  </div>
+                </div>
+                <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; margin-top:10px; flex-wrap:wrap;">
+                  <span id="admThumbUploadStatus" style="font-size:12.5px; color:var(--adm-text-muted);"></span>
+                  <button type="button" class="adm-btn adm-btn-secondary adm-btn-sm" id="admClearThumbBtn"><i class="fas fa-trash-alt"></i> Remove Custom Thumbnail</button>
+                </div>
+              </div>
+
+              <div class="adm-thumb-preview-box">
+                <img id="admThumbPreviewImg" alt="Course Thumbnail Preview" />
+                <div style="font-size:12.5px; color:var(--adm-text-muted); max-width:320px;">
+                  Live thumbnail preview. Uploaded images are validated, compressed, and stored in Firebase Storage / Firestore.
+                </div>
+              </div>
+            </div>
+
+            <p id="admCourseFormError" style="display:none; color:var(--adm-danger); font-size:13.5px; font-weight:600; margin-bottom:12px;"></p>
+
+            <div class="adm-form-footer">
+              <button type="button" class="adm-btn adm-btn-secondary" id="admCourseCancelBtn">Cancel</button>
+              <button type="submit" class="adm-btn adm-btn-primary" id="admCourseSubmitBtn"><i class="fas fa-save"></i> Create Course</button>
+            </div>
+          </form>
+        </section>
+
+        <!-- 3. MANAGE COURSES -->
+        <section class="adm-tab-pane" id="admTab-manage-courses">
+          <div class="adm-card">
+            <div class="adm-card-head">
+              <h2 class="adm-card-title"><i class="fas fa-book-open"></i> Course Catalog</h2>
+              <button type="button" class="adm-btn adm-btn-primary adm-btn-sm" data-goto-tab="add-course">
+                <i class="fas fa-plus"></i> <span>Add New Course</span>
+              </button>
+            </div>
+            <div class="adm-toolbar">
+              <input type="search" id="admCourseSearch" class="adm-input" placeholder="Search courses (typo-tolerant)..." />
+              <select id="admCourseCatFilter" class="adm-select"><option value="ALL">All Categories</option></select>
+              <select id="admCourseVisFilter" class="adm-select">
+                <option value="ALL">All Statuses</option>
+                <option value="PUBLISHED">Published Only</option>
+                <option value="HIDDEN">Hidden Only</option>
+                <option value="FEATURED">Featured Only</option>
+              </select>
+              <select id="admCourseSort" class="adm-select">
+                <option value="order">Sort: Display Order</option>
+                <option value="recent">Sort: Recently Updated</option>
+                <option value="az">Sort: Title A–Z</option>
+              </select>
+            </div>
+            <div class="adm-list" id="admCoursesList"></div>
+          </div>
+        </section>
+
+        <!-- 4. CATEGORY MANAGEMENT -->
+        <section class="adm-tab-pane" id="admTab-manage-categories">
+          <div class="adm-card" id="admAddCategoryCard" style="display: none;">
+            <div class="adm-card-head">
+              <h2 class="adm-card-title"><i class="fas fa-folder-plus"></i> Add New Category</h2>
+              <button type="button" class="adm-btn adm-btn-secondary adm-btn-sm" id="admCancelAddCatBtn">
+                <i class="fas fa-times"></i> <span>Cancel</span>
+              </button>
+            </div>
+            <form id="admAddCategoryForm">
+              <div class="adm-form-grid">
+                <div class="adm-field">
+                  <label for="admNewCatName">Category Name *</label>
+                  <input type="text" id="admNewCatName" class="adm-input" placeholder="e.g. Cloud Computing" required />
+                </div>
+                <div class="adm-field">
+                  <label for="admNewCatIcon">Category Icon</label>
+                  <select id="admNewCatIcon" class="adm-select">
+                    <option value="fas fa-code">Code Icon</option>
+                    <option value="fas fa-laptop-code">Programming Icon</option>
+                    <option value="fas fa-robot">AI / Robot Icon</option>
+                    <option value="fas fa-database">Database Icon</option>
+                    <option value="fas fa-chart-line">Analytics Icon</option>
+                    <option value="fas fa-paint-brush">Design Icon</option>
+                    <option value="fas fa-briefcase">Career Icon</option>
+                    <option value="fas fa-graduation-cap">Academic Icon</option>
+                    <option value="fas fa-cloud">Cloud Icon</option>
+                  </select>
+                </div>
+              </div>
+              <div class="adm-form-grid" style="align-items:end;">
+                <div class="adm-field" style="margin-bottom:0;">
+                  <label for="admNewCatImage">Optional Category Image URL</label>
+                  <input type="url" id="admNewCatImage" class="adm-input" placeholder="https://example.com/category.jpg" />
+                </div>
+                <div class="adm-btn-row" style="justify-content:flex-end;">
+                  <button type="button" class="adm-btn adm-btn-secondary" id="admCancelAddCatFootBtn">Cancel</button>
+                  <button type="submit" class="adm-btn adm-btn-primary"><i class="fas fa-plus"></i> Create Category</button>
+                </div>
+              </div>
+              <p id="admCatError" style="display:none; color:var(--adm-danger); font-size:13px; margin:10px 0 0;"></p>
+            </form>
+          </div>
+
+          <div class="adm-card">
+            <div class="adm-card-head">
+              <h2 class="adm-card-title"><i class="fas fa-tags"></i> Existing Categories</h2>
+              <div class="adm-btn-row">
+                <button type="button" class="adm-btn adm-btn-primary adm-btn-sm" id="admOpenAddCatBtn">
+                  <i class="fas fa-plus"></i> <span>Add New Category</span>
+                </button>
+              </div>
+            </div>
+            <div class="adm-toolbar">
+              <input type="search" id="admCatSearch" class="adm-input" placeholder="Search categories..." />
+            </div>
+            <div class="adm-list" id="admCategoriesList"></div>
+          </div>
+        </section>
+
+        <!-- 5. CONTACT & MESSAGES -->
+        <section class="adm-tab-pane" id="admTab-contact-management">
+          <div class="adm-card">
+            <div class="adm-card-head">
+              <h2 class="adm-card-title"><i class="fas fa-inbox"></i> Incoming Contact Messages</h2>
+            </div>
+            <div class="adm-toolbar">
+              <input type="search" id="admMsgSearch" class="adm-input" placeholder="Search messages by sender, email, subject..." />
+              <select id="admMsgFilter" class="adm-select">
+                <option value="ALL">All Messages</option>
+                <option value="UNREAD">Unread Only</option>
+                <option value="READ">Read Only</option>
+              </select>
+            </div>
+            <div class="adm-list" id="admMessagesList"></div>
+          </div>
+
+          <div class="adm-card">
+            <div class="adm-card-head">
+              <h2 class="adm-card-title"><i class="fas fa-address-card"></i> Public Contact Cards</h2>
+            </div>
+            <form id="admContactForm">
+              <div class="adm-contact-grid" id="admContactFieldsList"></div>
+              <div style="display:flex; justify-content:flex-end;">
+                <button type="submit" class="adm-btn adm-btn-primary"><i class="fas fa-save"></i> Save Contact Cards</button>
+              </div>
+            </form>
+          </div>
+        </section>
+
+        <!-- 6. FOLLOWERS MANAGEMENT (DEDICATED TAB) -->
+        <section class="adm-tab-pane" id="admTab-followers">
+          <div class="adm-kpi-grid" style="grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));">
+            <div class="adm-kpi">
+              <div class="adm-kpi-meta"><span>Total Followers</span><strong id="admFolTotal">0</strong></div>
+              <div class="adm-kpi-icon"><i class="fas fa-users"></i></div>
+            </div>
+            <div class="adm-kpi">
+              <div class="adm-kpi-meta"><span>Male</span><strong id="admFolMale">0</strong></div>
+              <div class="adm-kpi-icon info"><i class="fas fa-user"></i></div>
+            </div>
+            <div class="adm-kpi">
+              <div class="adm-kpi-meta"><span>Female</span><strong id="admFolFemale">0</strong></div>
+              <div class="adm-kpi-icon success"><i class="fas fa-user"></i></div>
+            </div>
+          </div>
+
+          <div class="adm-card">
+            <div class="adm-card-head">
+              <h2 class="adm-card-title"><i class="fas fa-users"></i> Community Followers (Firebase)</h2>
+              <div class="adm-btn-row">
+                <button type="button" class="adm-btn adm-btn-secondary adm-btn-sm" id="admFolRefreshBtn">
+                  <i class="fas fa-sync-alt"></i> Refresh Data
+                </button>
+                <button type="button" class="adm-btn adm-btn-success adm-btn-sm" onclick="exportToExcel()">
+                  <i class="fas fa-file-excel"></i> Export CSV
+                </button>
+              </div>
+            </div>
+
+            <div class="adm-toolbar">
+              <input type="search" id="admFolSearch" class="adm-input" placeholder="Search followers by name, phone, or email..." />
+              <select id="admFolGenderFilter" class="adm-select">
+                <option value="ALL">All Genders</option>
+                <option value="male">Male</option>
+                <option value="female">Female</option>
+              </select>
+              <select id="admFolSort" class="adm-select">
+                <option value="newest">Sort: Newest First</option>
+                <option value="oldest">Sort: Oldest First</option>
+                <option value="az">Sort: Name A–Z</option>
+              </select>
+            </div>
+
+            <div class="adm-table-wrap" id="followersList">
+              <table class="adm-table" id="listDisplay">
+                <thead>
+                  <tr>
+                    <th>Follower</th>
+                    <th>Phone</th>
+                    <th>Email / Profile</th>
+                    <th>Gender</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- 7. SETTINGS (CLEAN 4-SECTION PANEL) -->
+        <section class="adm-tab-pane" id="admTab-settings">
+          <div class="adm-studio-bar">
+            <div>
+              <h2 style="margin:0; font-size:16px; font-weight:800;">Website Settings</h2>
+              <p style="margin:2px 0 0; font-size:12.5px; color:var(--adm-text-muted);">Save draft changes in Firebase or publish them directly to the live website.</p>
+            </div>
+            <div class="adm-btn-row">
+              <span class="adm-pill adm-pill-success" id="admStudioDraftBadge">Published</span>
+              <button type="button" class="adm-btn adm-btn-secondary adm-btn-sm" id="admStudioResetBtn"><i class="fas fa-rotate-left"></i> <span>Reset Draft</span></button>
+              <button type="button" class="adm-btn adm-btn-secondary adm-btn-sm" id="admStudioSaveDraftBtn"><i class="fas fa-save"></i> <span>Save Changes</span></button>
+              <button type="button" class="adm-btn adm-btn-primary adm-btn-sm" id="admStudioPublishBtn"><i class="fas fa-cloud-upload-alt"></i> <span>Publish Changes</span></button>
+            </div>
+          </div>
+
+          <form id="admSiteSettingsForm">
+            <!-- A. Website Appearance -->
+            <div class="adm-form-section">
+              <div class="adm-form-sec-head">
+                <span class="adm-sec-badge">A</span>
+                <h3>Website Appearance</h3>
+                <span>Brand name, logo, primary color, theme &amp; font</span>
+              </div>
+              <div class="adm-form-grid">
+                <div class="adm-field">
+                  <label for="admSetSiteTitle">Website Name</label>
+                  <input type="text" id="admSetSiteTitle" class="adm-input" data-studio-key="siteTitle" placeholder="FreeCourseHub" />
+                </div>
+                <div class="adm-field">
+                  <label for="admSetPrimaryColor">Primary Color</label>
+                  <div class="adm-color-row">
+                    <input type="color" id="admSetPrimaryColorPicker" class="adm-color-picker" value="#4f46e5" />
+                    <input type="text" id="admSetPrimaryColor" class="adm-input" data-studio-key="primaryColor" value="#4f46e5" />
+                  </div>
+                </div>
+              </div>
+              <div class="adm-form-grid">
+                <div class="adm-field">
+                  <label for="admSetDefaultTheme">Light / Dark Theme</label>
+                  <select id="admSetDefaultTheme" class="adm-select" data-studio-key="defaultTheme">
+                    <option value="light">Light Mode</option>
+                    <option value="dark">Dark Mode</option>
+                  </select>
+                </div>
+                <div class="adm-field">
+                  <label for="admSetFontFamily">Website Font</label>
+                  <select id="admSetFontFamily" class="adm-select" data-studio-key="fontFamily">
+                    <option value="system">System UI (Default)</option>
+                    <option value="inter">Inter</option>
+                    <option value="poppins">Poppins</option>
+                    <option value="roboto">Roboto</option>
+                  </select>
+                </div>
+              </div>
+              <div class="adm-field" style="margin-bottom:0;">
+                <label for="admSetLogoFile">Website Logo (Upload)</label>
+                <div class="adm-form-grid" style="align-items:center;">
+                  <input type="file" id="admSetLogoFile" class="adm-input" accept="image/*" />
+                  <div class="adm-btn-row">
+                    <img id="admSetLogoPreview" alt="Logo Preview" style="display:none; width:40px; height:40px; border-radius:8px; object-fit:contain; border:1px solid var(--adm-border);" />
+                    <button type="button" class="adm-btn adm-btn-secondary adm-btn-sm" id="admClearLogoBtn"><i class="fas fa-times"></i> Remove Logo</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- B. Homepage -->
+            <div class="adm-form-section">
+              <div class="adm-form-sec-head">
+                <span class="adm-sec-badge">B</span>
+                <h3>Homepage</h3>
+                <span>Hero banner, featured toggle &amp; course limit</span>
+              </div>
+              <div class="adm-form-grid">
+                <div class="adm-field">
+                  <label for="admSetHeroHeading">Hero Heading</label>
+                  <input type="text" id="admSetHeroHeading" class="adm-input" data-studio-key="heroHeading" />
+                </div>
+                <div class="adm-field">
+                  <label for="admSetHeroBtn1">Hero Button Text</label>
+                  <input type="text" id="admSetHeroBtn1" class="adm-input" data-studio-key="heroPrimaryBtnText" />
+                </div>
+              </div>
+              <div class="adm-field">
+                <label for="admSetHeroSubheading">Hero Description</label>
+                <textarea id="admSetHeroSubheading" class="adm-textarea" data-studio-key="heroSubheading"></textarea>
+              </div>
+              <div class="adm-field">
+                <label for="admSetHeroImageFile">Hero Banner Image (Upload)</label>
+                <div class="adm-form-grid" style="align-items:center;">
+                  <input type="file" id="admSetHeroImageFile" class="adm-input" accept="image/*" />
+                  <div class="adm-btn-row">
+                    <img id="admSetHeroPreview" alt="Hero Banner Preview" style="display:none; width:72px; height:42px; border-radius:8px; object-fit:cover; border:1px solid var(--adm-border);" />
+                    <button type="button" class="adm-btn adm-btn-secondary adm-btn-sm" id="admClearHeroBtn"><i class="fas fa-times"></i> Remove Banner</button>
+                  </div>
+                </div>
+              </div>
+              <div class="adm-form-grid">
+                <div class="adm-toggle-row">
+                  <div class="adm-toggle-info">
+                    <strong>Featured Courses</strong>
+                    <span>Prioritize featured courses on the homepage</span>
+                  </div>
+                  <label class="adm-switch">
+                    <input type="checkbox" id="admSetShowFeaturedFirst" data-studio-bool="showFeaturedFirst" checked />
+                    <span class="adm-slider"></span>
+                  </label>
+                </div>
+                <div class="adm-field" style="margin-bottom:0;">
+                  <label for="admSetCoursesPerPage">Recent Courses Limit</label>
+                  <select id="admSetCoursesPerPage" class="adm-select" data-studio-key="coursesPerPage">
+                    <option value="6">6 Courses</option>
+                    <option value="9">9 Courses</option>
+                    <option value="12">12 Courses</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            <!-- C. Navigation Menu -->
+            <div class="adm-form-section">
+              <div class="adm-form-sec-head">
+                <span class="adm-sec-badge">C</span>
+                <h3>Navigation Menu</h3>
+                <span>Show/hide, rename &amp; reorder menu items</span>
+              </div>
+              <div class="adm-list" id="admStudioNavList"></div>
+            </div>
+
+            <!-- D. General Settings -->
+            <div class="adm-form-section">
+              <div class="adm-form-sec-head">
+                <span class="adm-sec-badge">D</span>
+                <h3>General Settings</h3>
+                <span>Title, description, language &amp; copyright</span>
+              </div>
+              <div class="adm-form-grid">
+                <div class="adm-field">
+                  <label for="admSetSeoTitle">Website Title (Browser Tab)</label>
+                  <input type="text" id="admSetSeoTitle" class="adm-input" data-studio-key="seoTitle" />
+                </div>
+                <div class="adm-field">
+                  <label for="admSetDefaultLanguage">Default Language</label>
+                  <select id="admSetDefaultLanguage" class="adm-select" data-studio-key="defaultLanguage">
+                    <option value="Hindi">Hindi</option>
+                    <option value="English">English</option>
+                  </select>
+                </div>
+              </div>
+              <div class="adm-field">
+                <label for="admSetTagline">Website Description</label>
+                <textarea id="admSetTagline" class="adm-textarea" data-studio-key="tagline"></textarea>
+              </div>
+              <div class="adm-field" style="margin-bottom:0;">
+                <label for="admSetCopyright">Footer Copyright Text</label>
+                <input type="text" id="admSetCopyright" class="adm-input" data-studio-key="copyrightText" />
+              </div>
+            </div>
+
+            <div class="adm-form-footer">
+              <button type="button" class="adm-btn adm-btn-secondary" id="admStudioResetFootBtn"><i class="fas fa-rotate-left"></i> Reset Draft</button>
+              <button type="submit" class="adm-btn adm-btn-secondary" id="admStudioSaveFootBtn"><i class="fas fa-save"></i> Save Changes</button>
+              <button type="button" class="adm-btn adm-btn-primary" id="admStudioPublishFootBtn"><i class="fas fa-cloud-upload-alt"></i> Publish Changes</button>
+            </div>
+          </form>
+        </section>
+        <!-- 7B. PUSH NOTIFICATION MANAGEMENT -->
+        <section class="adm-tab-pane" id="admTab-notifications">
+          <div class="adm-kpi-grid">
+            <div class="adm-kpi">
+              <div class="adm-kpi-meta"><span>Notifications Sent</span><strong id="admNotifTotalSent">0</strong></div>
+              <div class="adm-kpi-icon"><i class="fas fa-paper-plane"></i></div>
+            </div>
+            <div class="adm-kpi">
+              <div class="adm-kpi-meta"><span>Eligible Push Devices</span><strong id="admNotifEligible">0</strong></div>
+              <div class="adm-kpi-icon info"><i class="fas fa-mobile-alt"></i></div>
+            </div>
+            <div class="adm-kpi">
+              <div class="adm-kpi-meta"><span>Successful Requests</span><strong id="admNotifSuccess">0</strong></div>
+              <div class="adm-kpi-icon success"><i class="fas fa-check-circle"></i></div>
+            </div>
+            <div class="adm-kpi">
+              <div class="adm-kpi-meta"><span>Failed Requests</span><strong id="admNotifFailed">0</strong></div>
+              <div class="adm-kpi-icon warning"><i class="fas fa-exclamation-triangle"></i></div>
+            </div>
+            <div class="adm-kpi">
+              <div class="adm-kpi-meta"><span>Invalid Tokens Cleaned</span><strong id="admNotifInvalid">0</strong></div>
+              <div class="adm-kpi-icon danger"><i class="fas fa-broom"></i></div>
+            </div>
+            <div class="adm-kpi">
+              <div class="adm-kpi-meta"><span>Last Notification</span><strong id="admNotifLastDate" style="font-size:15px;">Never</strong></div>
+              <div class="adm-kpi-icon"><i class="fas fa-clock"></i></div>
+            </div>
+          </div>
+
+          <div class="adm-card">
+            <div class="adm-card-head">
+              <h2 class="adm-card-title"><i class="fas fa-sliders-h"></i> Cloudflare Worker &amp; Test Notification</h2>
+            </div>
+            <div class="adm-form-grid">
+              <div class="adm-field">
+                <label for="admNotifWorkerUrl">Cloudflare Worker Endpoint URL</label>
+                <input type="url" id="admNotifWorkerUrl" class="adm-input" placeholder="https://freecoursehub-push-worker.your-subdomain.workers.dev" />
+              </div>
+              <div class="adm-field">
+                <label for="admNotifAdminSecret">Worker Admin Secret (Session Only)</label>
+                <input type="password" id="admNotifAdminSecret" class="adm-input" placeholder="Enter your ADMIN_SECRET to authorize push requests" autocomplete="off" />
+              </div>
+            </div>
+            <p id="admNotifStatusText" style="display:none; font-size:13px; font-weight:600; margin:0 0 12px;"></p>
+            <div class="adm-btn-row" style="justify-content:flex-end;">
+              <button type="button" class="adm-btn adm-btn-secondary adm-btn-sm" id="admNotifEnableDeviceBtn">
+                <i class="fas fa-bell"></i> <span>Register Admin Device</span>
+              </button>
+              <button type="button" class="adm-btn adm-btn-primary adm-btn-sm" id="admNotifSendTestBtn">
+                <i class="fas fa-vial"></i> <span>Send Test Notification</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="adm-card">
+            <div class="adm-card-head">
+              <h2 class="adm-card-title"><i class="fas fa-history"></i> Recent Notification History</h2>
+              <button type="button" class="adm-btn adm-btn-secondary adm-btn-sm" id="admNotifRefreshBtn">
+                <i class="fas fa-sync-alt"></i> <span>Refresh</span>
+              </button>
+            </div>
+            <div class="adm-list" id="admNotifHistoryList"></div>
+          </div>
+        </section>
+
+        <!-- 7C. WEBSITE UPDATES & ANNOUNCEMENTS -->
+        <section class="adm-tab-pane" id="admTab-announcements">
+          <div class="adm-ann-kpi-grid">
+            <div class="adm-kpi-card">
+              <div class="adm-kpi-icon indigo"><i class="fas fa-bullhorn"></i></div>
+              <div class="adm-kpi-meta"><span>All Announcements</span><strong id="admAnnCountAll">0</strong></div>
+            </div>
+            <div class="adm-kpi-card">
+              <div class="adm-kpi-icon emerald"><i class="fas fa-check-circle"></i></div>
+              <div class="adm-kpi-meta"><span>Published</span><strong id="admAnnCountPublished">0</strong></div>
+            </div>
+            <div class="adm-kpi-card">
+              <div class="adm-kpi-icon amber"><i class="fas fa-clock"></i></div>
+              <div class="adm-kpi-meta"><span>Scheduled</span><strong id="admAnnCountScheduled">0</strong></div>
+            </div>
+            <div class="adm-kpi-card">
+              <div class="adm-kpi-icon slate"><i class="fas fa-file-alt"></i></div>
+              <div class="adm-kpi-meta"><span>Drafts</span><strong id="admAnnCountDraft">0</strong></div>
+            </div>
+            <div class="adm-kpi-card">
+              <div class="adm-kpi-icon rose"><i class="fas fa-hourglass-end"></i></div>
+              <div class="adm-kpi-meta"><span>Expired</span><strong id="admAnnCountExpired">0</strong></div>
+            </div>
+          </div>
+
+          <div class="adm-card adm-ann-form-card" style="margin-bottom:20px;" id="admAnnFormCard">
+            <div class="adm-card-head">
+              <h2 class="adm-card-title" id="admAnnFormTitle"><i class="fas fa-plus-circle"></i> Create New Announcement</h2>
+              <button type="button" class="adm-btn adm-btn-secondary adm-btn-sm" id="admAnnToggleFormBtn" aria-expanded="true">
+                <i class="fas fa-chevron-up"></i> <span>Collapse</span>
+              </button>
+            </div>
+            <form id="admAnnForm" class="adm-ann-form-body">
+              <input type="hidden" id="admAnnEditId" value="" />
+
+              <div class="adm-ann-section">
+                <h3 class="adm-ann-section-title"><i class="fas fa-pen-nib"></i> Basic Details</h3>
+                <div class="adm-form-grid">
+                  <div class="adm-field">
+                    <label for="admAnnTitle">Announcement Title *</label>
+                    <input type="text" id="admAnnTitle" class="adm-input" maxlength="200" required placeholder="e.g. New AI Courses Launched!" />
+                  </div>
+                  <div class="adm-field">
+                    <label for="admAnnType">Announcement Type</label>
+                    <select id="admAnnType" class="adm-select">
+                      <option value="Welcome">Welcome</option>
+                      <option value="Festival Wishes">Festival Wishes</option>
+                      <option value="Important Notice">Important Notice</option>
+                      <option value="Website Update" selected>Website Update</option>
+                      <option value="New Features">New Features</option>
+                      <option value="New Courses">New Courses</option>
+                      <option value="Custom">Custom</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="adm-field">
+                  <label for="admAnnDesc">Announcement Description</label>
+                  <textarea id="admAnnDesc" class="adm-textarea" rows="3" maxlength="2000" placeholder="Write clear details for website visitors..."></textarea>
+                </div>
+              </div>
+
+              <div class="adm-ann-section">
+                <h3 class="adm-ann-section-title"><i class="fas fa-palette"></i> Appearance &amp; Call to Action</h3>
+                <div class="adm-form-grid">
+                  <div class="adm-field">
+                    <label for="admAnnStyle">Display Style</label>
+                    <select id="admAnnStyle" class="adm-select">
+                      <option value="bar">Top Announcement Bar</option>
+                      <option value="popup">Popup</option>
+                      <option value="banner">Banner Section</option>
+                    </select>
+                  </div>
+                  <div class="adm-field">
+                    <label for="admAnnStatus">Status</label>
+                    <select id="admAnnStatus" class="adm-select">
+                      <option value="published">Published</option>
+                      <option value="draft">Draft</option>
+                      <option value="scheduled">Scheduled</option>
+                      <option value="expired">Expired</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div class="adm-form-grid">
+                  <div class="adm-field">
+                    <label for="admAnnBtnText">Button Text (Optional)</label>
+                    <input type="text" id="admAnnBtnText" class="adm-input" maxlength="80" placeholder="e.g. Explore Now" />
+                  </div>
+                  <div class="adm-field">
+                    <label for="admAnnBtnUrl">Button URL (Optional)</label>
+                    <input type="text" id="admAnnBtnUrl" class="adm-input" maxlength="500" placeholder="e.g. sections/Courses.html or https://..." />
+                  </div>
+                </div>
+
+                <div class="adm-form-grid">
+                  <div class="adm-field">
+                    <label for="admAnnBgColor">Background Color</label>
+                    <div class="adm-ann-color-pair">
+                      <input type="color" id="admAnnBgColor" class="adm-ann-color-input" value="#4f46e5" />
+                      <input type="text" id="admAnnBgColorHex" class="adm-input" value="#4f46e5" />
+                    </div>
+                  </div>
+                  <div class="adm-field">
+                    <label for="admAnnTextColor">Text Color</label>
+                    <div class="adm-ann-color-pair">
+                      <input type="color" id="admAnnTextColor" class="adm-ann-color-input" value="#ffffff" />
+                      <input type="text" id="admAnnTextColorHex" class="adm-input" value="#ffffff" />
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="adm-ann-section">
+                <h3 class="adm-ann-section-title"><i class="fas fa-calendar-alt"></i> Schedule &amp; Media</h3>
+                <div class="adm-form-grid">
+                  <div class="adm-field">
+                    <label for="admAnnStartAt">Start Date &amp; Time</label>
+                    <input type="datetime-local" id="admAnnStartAt" class="adm-input" />
+                  </div>
+                  <div class="adm-field">
+                    <label for="admAnnExpiresAt">Expiry Date &amp; Time</label>
+                    <input type="datetime-local" id="admAnnExpiresAt" class="adm-input" />
+                  </div>
+                </div>
+
+                <div class="adm-field">
+                  <label for="admAnnImageUrl">Announcement Image / Banner Upload (Optional)</label>
+                  <div class="adm-ann-upload-row">
+                    <input type="url" id="admAnnImageUrl" class="adm-input" placeholder="Paste image URL or upload below..." />
+                    <label for="admAnnImageFile" class="adm-btn adm-btn-secondary adm-btn-sm" style="cursor:pointer; margin:0;">
+                      <i class="fas fa-upload"></i> <span>Upload Image</span>
+                    </label>
+                    <input type="file" id="admAnnImageFile" accept="image/png,image/jpeg,image/webp" style="display:none;" />
+                    <button type="button" class="adm-btn adm-btn-secondary adm-btn-sm" id="admAnnImageClearBtn">
+                      <i class="fas fa-times"></i> <span>Clear</span>
+                    </button>
+                  </div>
+                  <span id="admAnnImageStatus" style="font-size:12.5px; color:var(--adm-text-muted); margin-top:4px; display:block;"></span>
+                  <div id="admAnnImagePreviewWrap" style="display:none; margin-top:8px;">
+                    <img id="admAnnImagePreview" src="" alt="Announcement preview" style="max-height:130px; max-width:100%; border-radius:10px; border:1px solid var(--adm-border); object-fit:contain;" />
+                  </div>
+                </div>
+              </div>
+
+              <div class="adm-ann-form-actions">
+                <button type="button" class="adm-btn adm-btn-secondary" id="admAnnCancelBtn">Cancel / Reset</button>
+                <button type="button" class="adm-btn adm-btn-secondary" id="admAnnPreviewBtn"><i class="fas fa-eye"></i> <span>Preview</span></button>
+                <button type="button" class="adm-btn adm-btn-secondary" id="admAnnSaveDraftBtn"><i class="fas fa-save"></i> <span>Save as Draft</span></button>
+                <button type="button" class="adm-btn adm-btn-secondary" id="admAnnScheduleBtn"><i class="fas fa-clock"></i> <span>Schedule</span></button>
+                <button type="submit" class="adm-btn adm-btn-primary" id="admAnnPublishBtn"><i class="fas fa-paper-plane"></i> <span>Publish Announcement</span></button>
+              </div>
+            </form>
+          </div>
+
+          <div class="adm-card">
+            <div class="adm-card-head" style="flex-wrap:wrap; gap:12px;">
+              <h2 class="adm-card-title"><i class="fas fa-list-ul"></i> Manage Announcements</h2>
+              <div class="adm-ann-toolbar">
+                <input type="search" id="admAnnSearch" class="adm-input" placeholder="Search announcements..." />
+                <button type="button" class="adm-btn adm-btn-primary adm-btn-sm" id="admAnnNewBtn">
+                  <i class="fas fa-plus"></i> <span>New Announcement</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="adm-ann-filter-tabs" id="admAnnFilterTabs">
+              <button type="button" class="adm-btn adm-btn-primary adm-btn-sm" data-filter="all">All</button>
+              <button type="button" class="adm-btn adm-btn-secondary adm-btn-sm" data-filter="published">Published</button>
+              <button type="button" class="adm-btn adm-btn-secondary adm-btn-sm" data-filter="draft">Drafts</button>
+              <button type="button" class="adm-btn adm-btn-secondary adm-btn-sm" data-filter="scheduled">Scheduled</button>
+              <button type="button" class="adm-btn adm-btn-secondary adm-btn-sm" data-filter="expired">Expired</button>
+            </div>
+
+            <div class="adm-list" id="admAnnList">
+              <p style="color:var(--adm-text-muted); font-size:13.5px;">Loading announcements...</p>
+            </div>
+          </div>
+
+          <!-- Announcement Preview Modal -->
+          <div id="admAnnPreviewModal" class="adm-modal-overlay" style="display:none; position:fixed; inset:0; background:rgba(15,23,42,0.65); z-index:9999; align-items:center; justify-content:center; padding:16px;">
+            <div style="background:var(--adm-surface, #fff); border-radius:16px; max-width:680px; width:100%; padding:20px; box-shadow:0 24px 60px rgba(0,0,0,0.28); max-height:90vh; overflow:auto;">
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+                <h3 style="margin:0; font-size:16px;"><i class="fas fa-eye"></i> Announcement Live Preview</h3>
+                <button type="button" class="adm-btn adm-btn-secondary adm-btn-sm" id="admAnnClosePreviewBtn"><i class="fas fa-times"></i></button>
+              </div>
+              <div id="admAnnPreviewStage"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 7D. FEEDBACK MANAGEMENT -->
+        <section class="adm-tab-pane" id="admTab-feedback">
+          <div class="adm-fb-kpi-grid">
+            <div class="adm-kpi-card">
+              <div class="adm-kpi-icon indigo"><i class="fas fa-comments"></i></div>
+              <div class="adm-kpi-meta"><span>Total Feedback</span><strong id="admFbTotal">0</strong></div>
+            </div>
+            <div class="adm-kpi-card">
+              <div class="adm-kpi-icon amber"><i class="fas fa-envelope"></i></div>
+              <div class="adm-kpi-meta"><span>Unread Feedback</span><strong id="admFbUnread">0</strong></div>
+            </div>
+            <div class="adm-kpi-card">
+              <div class="adm-kpi-icon emerald"><i class="fas fa-envelope-open-text"></i></div>
+              <div class="adm-kpi-meta"><span>Read Feedback</span><strong id="admFbRead">0</strong></div>
+            </div>
+            <div class="adm-kpi-card">
+              <div class="adm-kpi-icon indigo"><i class="fas fa-star"></i></div>
+              <div class="adm-kpi-meta"><span>Average Rating</span><strong id="admFbAvgRating">—</strong></div>
+            </div>
+          </div>
+
+          <div class="adm-card">
+            <div class="adm-card-head">
+              <h2 class="adm-card-title"><i class="fas fa-inbox"></i> Visitor Feedback Submissions</h2>
+            </div>
+
+            <div class="adm-fb-toolbar">
+              <input type="search" id="admFbSearch" class="adm-input" placeholder="Search by name, email, or message..." />
+              <select id="admFbTypeFilter" class="adm-select">
+                <option value="all">All Types</option>
+                <option value="suggestion">Suggestion</option>
+                <option value="bug">Bug Report</option>
+                <option value="experience">Website Experience</option>
+                <option value="course">Course Related</option>
+                <option value="other">Other</option>
+              </select>
+              <select id="admFbStatusFilter" class="adm-select">
+                <option value="all">All Status</option>
+                <option value="unread">Unread</option>
+                <option value="read">Read</option>
+              </select>
+              <select id="admFbDateFilter" class="adm-select">
+                <option value="all">All Dates</option>
+                <option value="today">Today</option>
+                <option value="7d">Last 7 Days</option>
+                <option value="30d">Last 30 Days</option>
+              </select>
+            </div>
+
+            <div class="adm-fb-table-wrap">
+              <table class="adm-fb-table">
+                <thead>
+                  <tr>
+                    <th>Visitor</th>
+                    <th>Type</th>
+                    <th>Message</th>
+                    <th>Rating</th>
+                    <th>Page URL</th>
+                    <th>Date</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="admFbTableBody">
+                  <tr><td colspan="8" style="text-align:center; color:var(--adm-text-muted); padding:24px;">Loading feedback...</td></tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div style="margin-top:14px; text-align:center;">
+              <button type="button" class="adm-btn adm-btn-secondary adm-btn-sm" id="admFbLoadMoreBtn" style="display:none;">Load More</button>
+            </div>
+          </div>
+
+          <div id="admFeedbackViewModal" class="adm-modal-overlay" style="display:none; position:fixed; inset:0; background:rgba(15,23,42,0.65); z-index:9999; align-items:center; justify-content:center; padding:16px;">
+            <div style="background:var(--adm-surface, #fff); border-radius:16px; max-width:560px; width:100%; padding:20px; box-shadow:0 24px 60px rgba(0,0,0,0.28); max-height:90vh; overflow:auto;">
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+                <h3 style="margin:0; font-size:16px;"><i class="fas fa-comment-dots"></i> Feedback Details</h3>
+                <button type="button" class="adm-btn adm-btn-secondary adm-btn-sm" id="admFbCloseModalBtn"><i class="fas fa-times"></i></button>
+              </div>
+              <div id="admFbModalBody"></div>
+              <div style="display:flex; flex-wrap:wrap; gap:10px; justify-content:flex-end; margin-top:16px;">
+                <button type="button" class="adm-btn adm-btn-secondary adm-btn-sm" id="admFbModalToggleBtn">Mark as Read</button>
+                <button type="button" class="adm-btn adm-btn-danger adm-btn-sm" id="admFbModalDeleteBtn"><i class="fas fa-trash"></i> <span>Delete</span></button>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script src="js_files/all_courses.js"></script>
+  <script src="js_files/youtube-player.js"></script>
+  <script src="js_files/theme.js"></script>
+  <script src="js_files/firebase-config.js" type="module"></script>
+  <script src="js_files/site-sync.js?v=20261224-nav" type="module"></script>
+  <script src="js_files/community.js" type="module"></script>
+  <script src="js_files/push-config.js"></script>
+  <script src="js_files/push-notifications.js" type="module"></script>
+  <script src="js_files/admin-dashboard.js?v=20261224-nav"></script>
+  <script src="js_files/admin-announcements.js" type="module"></script>
+  <script src="js_files/admin-feedback.js"></script>
+</body>
+</html>

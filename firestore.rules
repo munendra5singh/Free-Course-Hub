@@ -1,0 +1,157 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    // Genuine Admin check via Custom Claims or active /admins/{uid} document
+    function isAdmin() {
+      return isSignedIn() && (
+        request.auth.token.admin == true ||
+        request.auth.token.role == "admin" ||
+        (
+          exists(/databases/$(database)/documents/admins/$(request.auth.uid)) &&
+          get(/databases/$(database)/documents/admins/$(request.auth.uid)).data.active == true &&
+          get(/databases/$(database)/documents/admins/$(request.auth.uid)).data.role == "admin"
+        )
+      );
+    }
+
+    // Admin registry (only readable by the user themselves or admins; never writable from client)
+    match /admins/{uid} {
+      allow read: if isSignedIn() && (request.auth.uid == uid || isAdmin());
+      allow write: if false;
+    }
+
+    // Legacy Admin Allowlist Config (admin-only read, never writable from client)
+    match /config/{docId} {
+      allow read: if isAdmin();
+      allow write: if false;
+    }
+
+    // Centralized Courses Catalog: public read, admin-only write
+    match /courses/{courseId} {
+      allow read: if true;
+      allow create, update, delete: if isAdmin();
+    }
+
+    // Centralized Categories: public read, admin-only write
+    match /categories/{catId} {
+      allow read: if true;
+      allow create, update, delete: if isAdmin();
+    }
+
+    // Website Settings & Contact Cards: public read, admin-only write
+    match /site_config/{docId} {
+      allow read: if true;
+      allow create, update, delete: if isAdmin();
+    }
+
+    // Contact Messages: anyone can submit a valid message; only admins can read/update/delete
+    match /contact_messages/{msgId} {
+      allow create: if request.resource.data.keys().hasOnly(["name", "email", "subject", "message", "status", "createdAt"])
+                    && request.resource.data.name is string
+                    && request.resource.data.name.size() > 0
+                    && request.resource.data.name.size() <= 120
+                    && request.resource.data.email is string
+                    && request.resource.data.email.size() <= 160
+                    && request.resource.data.message is string
+                    && request.resource.data.message.size() > 0
+                    && request.resource.data.message.size() <= 3000
+                    && request.resource.data.status == "unread";
+      allow read, update, delete: if isAdmin();
+    }
+
+    // Admin Activity Logs: admin-only read/create
+    match /admin_logs/{logId} {
+      allow read, create: if isAdmin();
+      allow update, delete: if false;
+    }
+
+    // Legacy Community Document: Admin-only after public/private separation (no public PII exposure)
+    match /community/{docId} {
+      allow read, write: if isAdmin();
+    }
+
+    // Public Non-PII Follower Display & Count (name, gender, active only — never phone or email)
+    // Writes happen only via Admin or Trusted Cloudflare Worker Service Account.
+    match /community_public/{followerKey} {
+      allow read: if true;
+      allow create, update, delete: if isAdmin();
+    }
+
+    // Private Follower Records (contains phone): Strictly Admin / Trusted Backend only
+    match /community_followers/{followerKey} {
+      allow read, create, update, delete: if isAdmin();
+    }
+
+    // Push Notification Tokens:
+    // Signed-in Firebase Auth users can manage only their own /users/{uid}/pushTokens/{tokenId}.
+    // Guest/follower subscribers register & unregister exclusively via Trusted Cloudflare Worker (HMAC ownership proof).
+    match /users/{userId}/pushTokens/{tokenId} {
+      allow read: if isAdmin() || (isSignedIn() && request.auth.uid == userId);
+      allow create, update: if (isSignedIn() && request.auth.uid == userId)
+                            && request.resource.data.token is string
+                            && request.resource.data.tokenId == tokenId;
+      allow delete: if isAdmin() || (isSignedIn() && request.auth.uid == userId);
+    }
+
+    // Broadcast Notifications (for Website Notification Center): public read, admin-only write
+    match /notifications/{notificationId} {
+      allow read: if true;
+      allow create, update, delete: if isAdmin();
+    }
+
+    // Notification Delivery Events & Duplicate Prevention: admin-only read/write
+    match /notificationEvents/{eventId} {
+      allow read, create, update, delete: if isAdmin();
+    }
+
+    // Website Updates & Announcements:
+    // Public can read only published/scheduled announcements (client filters startAt/expiresAt window);
+    // Admins can read/create/update/delete all announcements with schema validation.
+    match /announcements/{announcementId} {
+      allow read: if isAdmin() || (resource.data.status in ["published", "scheduled"]);
+      allow create, update: if isAdmin()
+        && request.resource.data.title is string
+        && request.resource.data.title.size() > 0
+        && request.resource.data.title.size() <= 200
+        && request.resource.data.description is string
+        && request.resource.data.description.size() <= 2000
+        && request.resource.data.status in ["draft", "published", "scheduled", "expired"]
+        && request.resource.data.displayStyle in ["popup", "bar", "banner"];
+      allow delete: if isAdmin();
+    }
+
+    // Website Feedback System:
+    // Public can only create validated feedback (unread, serverTimestamp);
+    // Only authenticated Admins can read, update (read/unread), or delete feedback.
+    match /feedback/{feedbackId} {
+      allow read, update, delete: if isAdmin();
+      allow create: if request.resource.data.keys().hasOnly([
+          "type", "name", "email", "message", "rating", "pageUrl", "status", "createdAt", "source"
+        ])
+        && request.resource.data.type in ["suggestion", "bug", "experience", "course", "other"]
+        && request.resource.data.name is string
+        && request.resource.data.name.size() <= 100
+        && request.resource.data.email is string
+        && request.resource.data.email.size() <= 160
+        && request.resource.data.message is string
+        && request.resource.data.message.size() >= 5
+        && request.resource.data.message.size() <= 1500
+        && (request.resource.data.rating == null || (request.resource.data.rating is int && request.resource.data.rating >= 1 && request.resource.data.rating <= 5))
+        && request.resource.data.pageUrl is string
+        && request.resource.data.pageUrl.size() <= 500
+        && request.resource.data.status == "unread"
+        && request.resource.data.source == "website"
+        && request.resource.data.createdAt == request.time;
+    }
+
+    // Explicit Default Deny for any unlisted collection
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

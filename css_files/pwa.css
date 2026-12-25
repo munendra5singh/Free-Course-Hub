@@ -1,0 +1,544 @@
+/* FreeCourseHub PWA Install Banner, Menu Option & Instructions Modal */
+
+.fch-pwa-banner {
+  position: fixed;
+  left: 50%;
+  bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+  transform: translate(-50%, 130%);
+  width: min(520px, calc(100vw - 24px));
+  background: rgba(255, 255, 255, 0.96);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(37, 99, 235, 0.18);
+  border-radius: 18px;
+  box-shadow: 0 16px 40px rgba(15, 23, 42, 0.16);
+  padding: 12px 14px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  z-index: 9990;
+  opacity: 0;
+  pointer-events: none;
+  transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease;
+  box-sizing: border-box;
+}
+
+.fch-pwa-banner.visible {
+  transform: translate(-50%, 0);
+  opacity: 1;
+  pointer-events: auto;
+}
+
+body.dark-mode .fch-pwa-banner {
+  background: rgba(30, 41, 59, 0.96);
+  border-color: rgba(148, 163, 184, 0.22);
+  box-shadow: 0 18px 44px rgba(2, 6, 23, 0.55);
+}
+
+.fch-pwa-logo {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  object-fit: contain;
+  flex-shrink: 0;
+  background: #ffffff;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08);
+}
+
+.fch-pwa-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.fch-pwa-title {
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: #0f172a;
+  line-height: 1.25;
+  margin: 0 0 2px;
+}
+
+.fch-pwa-desc {
+  font-size: 0.8rem;
+  color: #475569;
+  line-height: 1.35;
+  margin: 0;
+}
+
+body.dark-mode .fch-pwa-title {
+  color: #f8fafc;
+}
+
+body.dark-mode .fch-pwa-desc {
+  color: #cbd5e1;
+}
+
+.fch-pwa-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.fch-pwa-install-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 38px;
+  padding: 0 14px;
+  border-radius: 10px;
+  border: none;
+  background: var(--brand, #2563eb);
+  color: #ffffff;
+  font-size: 0.84rem;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.18s ease, transform 0.15s ease;
+}
+
+.fch-pwa-install-btn:hover {
+  background: #1d4ed8;
+}
+
+.fch-pwa-install-btn:active {
+  transform: scale(0.97);
+}
+
+.fch-pwa-close-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  border: 1px solid rgba(148, 163, 184, 0.28);
+  background: transparent;
+  color: #64748b;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  font-size: 0.95rem;
+  transition: background 0.18s ease, color 0.18s ease;
+}
+
+.fch-pwa-close-btn:hover {
+  background: rgba(148, 163, 184, 0.14);
+  color: #0f172a;
+}
+
+body.dark-mode .fch-pwa-close-btn {
+  color: #94a3b8;
+  border-color: rgba(148, 163, 184, 0.24);
+}
+
+body.dark-mode .fch-pwa-close-btn:hover {
+  color: #f8fafc;
+}
+
+/* Desktop & Mobile Navigation Menu Install Option */
+.fch-pwa-nav-item {
+  display: none;
+}
+
+.fch-pwa-nav-item.visible {
+  display: inline-flex;
+  align-items: center;
+}
+
+.fch-pwa-nav-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(37, 99, 235, 0.25);
+  background: rgba(37, 99, 235, 0.08);
+  color: var(--brand, #2563eb);
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.18s ease, color 0.18s ease;
+}
+
+.fch-pwa-nav-btn:hover {
+  background: var(--brand, #2563eb);
+  color: #ffffff;
+}
+
+body.dark-mode .fch-pwa-nav-btn {
+  background: rgba(59, 130, 246, 0.16);
+  border-color: rgba(96, 165, 250, 0.32);
+  color: #93c5fd;
+}
+
+body.dark-mode .fch-pwa-nav-btn:hover {
+  background: #2563eb;
+  color: #ffffff;
+}
+
+.fch-pwa-drawer-item {
+  display: none;
+}
+
+.fch-pwa-drawer-item.visible {
+  display: block;
+}
+
+/* Universal Navigation Consistency & System Divider */
+.navbar .nav-links {
+  flex-wrap: nowrap;
+  align-items: center;
+}
+
+.navbar .nav-links li a {
+  white-space: nowrap;
+}
+
+.navbar .nav-right-group {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: nowrap;
+}
+
+.fch-drawer-divider {
+  height: 1px;
+  background: rgba(148, 163, 184, 0.24);
+  margin: 6px 0;
+  list-style: none;
+}
+
+.mobile-menu-drawer .drawer-links li a,
+.mobile-menu-drawer .drawer-links li button {
+  min-height: 44px;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  box-sizing: border-box;
+}
+
+.mobile-menu-drawer .drawer-links li a.active {
+  color: var(--brand, #2563eb);
+  font-weight: 700;
+}
+
+/* Network Status & Slow Internet Notice Banner */
+.fch-net-banner {
+  position: fixed;
+  top: 74px;
+  left: 50%;
+  transform: translate(-50%, -16px);
+  width: min(520px, calc(100vw - 24px));
+  background: rgba(255, 255, 255, 0.97);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(245, 158, 11, 0.35);
+  border-radius: 14px;
+  padding: 12px 14px;
+  box-shadow: 0 12px 32px rgba(15, 23, 42, 0.14);
+  display: none;
+  align-items: center;
+  gap: 12px;
+  z-index: 9985;
+  opacity: 0;
+  transition: opacity 0.22s ease, transform 0.22s ease;
+  box-sizing: border-box;
+}
+
+.fch-net-banner.visible {
+  display: flex;
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+.fch-net-banner.is-offline {
+  border-color: rgba(239, 68, 68, 0.35);
+}
+
+body.dark-mode .fch-net-banner {
+  background: rgba(30, 41, 59, 0.97);
+  color: #f8fafc;
+}
+
+.fch-net-icon {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: rgba(245, 158, 11, 0.14);
+  color: #d97706;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.fch-net-banner.is-offline .fch-net-icon {
+  background: rgba(239, 68, 68, 0.14);
+  color: #ef4444;
+}
+
+.fch-net-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.fch-net-text strong {
+  display: block;
+  font-size: 0.88rem;
+  line-height: 1.3;
+  margin-bottom: 2px;
+}
+
+.fch-net-text p {
+  font-size: 0.78rem;
+  color: #475569;
+  margin: 0;
+  line-height: 1.35;
+}
+
+body.dark-mode .fch-net-text p {
+  color: #cbd5e1;
+}
+
+.fch-net-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+  flex-wrap: wrap;
+}
+
+.fch-net-btn {
+  min-height: 32px;
+  padding: 0 10px;
+  border-radius: 8px;
+  border: 1px solid rgba(148, 163, 184, 0.3);
+  background: transparent;
+  color: inherit;
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.fch-net-btn.primary {
+  background: var(--brand, #2563eb);
+  border-color: var(--brand, #2563eb);
+  color: #ffffff;
+}
+
+@media (max-width: 600px) {
+  .fch-net-banner {
+    top: 66px;
+    flex-wrap: wrap;
+  }
+  .fch-net-actions {
+    width: 100%;
+    justify-content: flex-end;
+  }
+}
+
+/* Course Player Controls: prevent Fullscreen button clipping on <= 480px mobile */
+@media (max-width: 480px) {
+  #studyControlsBar.study-controls-bar {
+    padding: 8px 8px !important;
+    box-sizing: border-box !important;
+    max-width: 100% !important;
+    overflow: hidden !important;
+  }
+  #studyControlsBar .study-controls-row {
+    width: 100% !important;
+    gap: 4px !important;
+    justify-content: space-between !important;
+    box-sizing: border-box !important;
+  }
+  #studyControlsBar .study-ctrl-left,
+  #studyControlsBar .study-ctrl-right {
+    gap: 4px !important;
+    min-width: 0 !important;
+    flex-shrink: 1 !important;
+  }
+  #studyControlsBar .study-volume-slider,
+  #studyControlsBar .study-state-tag {
+    display: none !important;
+  }
+  #studyControlsBar .study-time-display {
+    font-size: 0.7rem !important;
+    white-space: nowrap !important;
+  }
+  #studyControlsBar .study-icon-btn {
+    width: 30px !important;
+    height: 30px !important;
+    min-width: 30px !important;
+    padding: 0 !important;
+    flex-shrink: 0 !important;
+  }
+}
+
+/* iOS / Manual Install Instructions Modal */
+.fch-pwa-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.56);
+  backdrop-filter: blur(4px);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+  z-index: 10020;
+}
+
+.fch-pwa-modal-backdrop.visible {
+  display: flex;
+}
+
+.fch-pwa-modal {
+  width: 100%;
+  max-width: 420px;
+  background: #ffffff;
+  color: #0f172a;
+  border-radius: 20px;
+  padding: 24px 20px 20px;
+  box-shadow: 0 24px 56px rgba(15, 23, 42, 0.28);
+  position: relative;
+  border: 1px solid #e2e8f0;
+}
+
+body.dark-mode .fch-pwa-modal {
+  background: #1e293b;
+  color: #f8fafc;
+  border-color: #334155;
+}
+
+.fch-pwa-modal-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.fch-pwa-modal-header img {
+  width: 42px;
+  height: 42px;
+  border-radius: 10px;
+  object-fit: contain;
+}
+
+.fch-pwa-modal-header h3 {
+  font-size: 1.08rem;
+  margin: 0;
+  line-height: 1.3;
+}
+
+.fch-pwa-modal-close {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  border: none;
+  background: rgba(148, 163, 184, 0.14);
+  color: inherit;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.fch-pwa-modal-steps {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.fch-pwa-modal-steps li {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-size: 0.9rem;
+  line-height: 1.45;
+  background: rgba(37, 99, 235, 0.06);
+  border-radius: 12px;
+  padding: 10px 12px;
+}
+
+body.dark-mode .fch-pwa-modal-steps li {
+  background: rgba(51, 65, 85, 0.55);
+}
+
+.fch-pwa-step-num {
+  width: 22px;
+  height: 22px;
+  border-radius: 999px;
+  background: var(--brand, #2563eb);
+  color: #ffffff;
+  font-size: 0.78rem;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+.fch-pwa-modal-done {
+  width: 100%;
+  min-height: 42px;
+  border-radius: 12px;
+  border: none;
+  background: var(--brand, #2563eb);
+  color: #ffffff;
+  font-size: 0.94rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* Mobile positioning: stay cleanly above #mobileBottomNav without overlapping */
+@media (max-width: 768px) {
+  .fch-pwa-banner {
+    bottom: calc(74px + env(safe-area-inset-bottom, 0px));
+    padding: 10px 12px;
+    gap: 10px;
+    border-radius: 16px;
+  }
+
+  .fch-pwa-logo {
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+  }
+
+  .fch-pwa-title {
+    font-size: 0.9rem;
+  }
+
+  .fch-pwa-desc {
+    font-size: 0.75rem;
+  }
+
+  .fch-pwa-install-btn {
+    min-height: 36px;
+    padding: 0 11px;
+    font-size: 0.8rem;
+  }
+
+  .fch-pwa-close-btn {
+    width: 32px;
+    height: 32px;
+  }
+}
+
+@media (max-width: 380px) {
+  .fch-pwa-banner {
+    flex-wrap: wrap;
+  }
+  .fch-pwa-actions {
+    width: 100%;
+    justify-content: flex-end;
+  }
+}

@@ -1,0 +1,433 @@
+/* FreeCourseHub — Premium SaaS / Modern Minimal Announcement Display System */
+.fch-ann-bar-wrap,
+.fch-ann-banner-wrap,
+.fch-ann-popup-overlay {
+  --ann-accent: #4f46e5;
+  --ann-surface: #ffffff;
+  --ann-surface-soft: #f8fafc;
+  --ann-border: rgba(15, 23, 42, 0.09);
+  --ann-text: #0f172a;
+  --ann-text-muted: #475569;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+
+body.dark-mode .fch-ann-bar-wrap,
+body.dark-mode .fch-ann-banner-wrap,
+body.dark-mode .fch-ann-popup-overlay {
+  --ann-surface: #0f172a;
+  --ann-surface-soft: #1e293b;
+  --ann-border: rgba(148, 163, 184, 0.2);
+  --ann-text: #f8fafc;
+  --ann-text-muted: #cbd5e1;
+}
+
+/* ==========================================================================
+   1. TOP ANNOUNCEMENT BAR (Slim, Single-Row, Non-Intrusive)
+   ========================================================================== */
+.fch-ann-bar-wrap {
+  width: 100%;
+  position: relative;
+  z-index: 1150;
+  display: flex;
+  flex-direction: column;
+}
+
+.fch-ann-bar {
+  width: 100%;
+  min-height: 42px;
+  padding: 7px 16px;
+  background: var(--ann-surface);
+  color: var(--ann-text);
+  border-bottom: 1px solid var(--ann-border);
+  box-shadow: 0 1px 6px rgba(15, 23, 42, 0.05);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  box-sizing: border-box;
+  position: relative;
+}
+
+.fch-ann-bar::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 4px;
+  background: var(--ann-accent);
+}
+
+.fch-ann-bar-main {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  flex: 1;
+  min-width: 0;
+}
+
+.fch-ann-bar-icon {
+  width: 24px;
+  height: 24px;
+  border-radius: 7px;
+  background: rgba(79, 70, 229, 0.1);
+  color: var(--ann-accent);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  flex-shrink: 0;
+}
+
+.fch-ann-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  background: rgba(79, 70, 229, 0.1);
+  color: var(--ann-accent);
+  flex-shrink: 0;
+}
+
+.fch-ann-bar-title {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--ann-text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+}
+
+.fch-ann-bar-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.fch-ann-cta-sm {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  text-decoration: none;
+  background: var(--ann-accent);
+  color: #ffffff;
+  white-space: nowrap;
+  transition: opacity 0.15s ease, transform 0.15s ease;
+}
+
+.fch-ann-cta-sm:hover {
+  opacity: 0.92;
+  transform: translateY(-1px);
+}
+
+.fch-ann-close-btn {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 1px solid var(--ann-border);
+  background: var(--ann-surface-soft);
+  color: var(--ann-text-muted);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  line-height: 1;
+  flex-shrink: 0;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.fch-ann-close-btn:hover {
+  background: rgba(15, 23, 42, 0.08);
+  color: var(--ann-text);
+}
+
+/* ==========================================================================
+   2. BANNER SECTION (Balanced SaaS Card)
+   ========================================================================== */
+.fch-ann-banner-wrap {
+  max-width: 1200px;
+  margin: 18px auto;
+  padding: 0 16px;
+  display: grid;
+  gap: 14px;
+  box-sizing: border-box;
+}
+
+.fch-ann-banner {
+  background: var(--ann-surface);
+  color: var(--ann-text);
+  border: 1px solid var(--ann-border);
+  border-left: 4px solid var(--ann-accent);
+  border-radius: 16px;
+  padding: 18px 44px 18px 22px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 22px;
+  box-shadow: 0 10px 30px rgba(15, 23, 42, 0.07);
+  position: relative;
+  box-sizing: border-box;
+  animation: fchAnnFadeSlide 0.25s ease-out;
+}
+
+.fch-ann-banner-body {
+  flex: 1;
+  min-width: 0;
+}
+
+.fch-ann-banner h3 {
+  margin: 8px 0 6px;
+  font-size: 18.5px;
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--ann-text);
+}
+
+.fch-ann-banner p {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--ann-text-muted);
+}
+
+.fch-ann-cta-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  margin-top: 14px;
+  padding: 9px 18px;
+  border-radius: 10px;
+  font-size: 13.5px;
+  font-weight: 600;
+  text-decoration: none;
+  background: var(--ann-accent);
+  color: #ffffff;
+  box-shadow: 0 4px 12px rgba(79, 70, 229, 0.22);
+  transition: opacity 0.15s ease, transform 0.15s ease;
+}
+
+.fch-ann-cta-btn:hover {
+  opacity: 0.93;
+  transform: translateY(-1px);
+}
+
+.fch-ann-banner-media {
+  width: 220px;
+  height: 132px;
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid var(--ann-border);
+  flex-shrink: 0;
+  background: var(--ann-surface-soft);
+}
+
+.fch-ann-banner-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.fch-ann-banner .fch-ann-close-btn {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+}
+
+/* ==========================================================================
+   3. POPUP MODAL (Compact Centered Minimal SaaS Card)
+   ========================================================================== */
+.fch-ann-popup-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.48);
+  backdrop-filter: blur(4px);
+  z-index: 12000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  box-sizing: border-box;
+  animation: fchAnnOverlayIn 0.2s ease-out;
+}
+
+@keyframes fchAnnOverlayIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes fchAnnFadeSlide {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes fchAnnPopIn {
+  from { opacity: 0; transform: scale(0.96) translateY(10px); }
+  to { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+.fch-ann-popup-card {
+  width: 100%;
+  max-width: 430px;
+  max-height: calc(100vh - 32px);
+  overflow-y: auto;
+  background: var(--ann-surface);
+  color: var(--ann-text);
+  border: 1px solid var(--ann-border);
+  border-radius: 18px;
+  box-shadow: 0 24px 60px rgba(15, 23, 42, 0.22);
+  position: relative;
+  animation: fchAnnPopIn 0.24s cubic-bezier(0.16, 1, 0.3, 1);
+  box-sizing: border-box;
+}
+
+.fch-ann-popup-accent-top {
+  height: 4px;
+  width: 100%;
+  background: var(--ann-accent);
+}
+
+.fch-ann-popup-close {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 1px solid rgba(15, 23, 42, 0.12);
+  background: rgba(255, 255, 255, 0.92);
+  color: #0f172a;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+  line-height: 1;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.14);
+  z-index: 2;
+  transition: transform 0.15s ease, background 0.15s ease;
+}
+
+.fch-ann-popup-close:hover {
+  background: #ffffff;
+  transform: scale(1.06);
+}
+
+.fch-ann-popup-media {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  max-height: 195px;
+  overflow: hidden;
+  background: var(--ann-surface-soft);
+}
+
+.fch-ann-popup-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.fch-ann-popup-body {
+  padding: 20px 22px 22px;
+  text-align: left;
+}
+
+.fch-ann-popup-body h3 {
+  margin: 10px 0 8px;
+  font-size: 19px;
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--ann-text);
+}
+
+.fch-ann-popup-body p {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--ann-text-muted);
+}
+
+.fch-ann-popup-footer {
+  margin-top: 16px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.fch-ann-popup-footer .fch-ann-cta-btn {
+  margin-top: 0;
+}
+
+/* ==========================================================================
+   RESPONSIVE BREAKPOINTS
+   ========================================================================== */
+@media (max-width: 768px) {
+  .fch-ann-banner {
+    flex-direction: column-reverse;
+    align-items: stretch;
+    padding: 16px;
+    gap: 14px;
+  }
+
+  .fch-ann-banner-media {
+    width: 100%;
+    height: 155px;
+  }
+
+  .fch-ann-banner h3 {
+    font-size: 16.5px;
+    padding-right: 28px;
+  }
+}
+
+@media (max-width: 640px) {
+  .fch-ann-bar {
+    padding: 7px 10px;
+    gap: 8px;
+  }
+
+  .fch-ann-bar-main {
+    justify-content: flex-start;
+    gap: 7px;
+  }
+
+  .fch-ann-bar .fch-ann-badge {
+    display: none;
+  }
+
+  .fch-ann-bar-title {
+    font-size: 12.5px;
+  }
+
+  .fch-ann-cta-sm {
+    padding: 4px 10px;
+    font-size: 11.5px;
+  }
+
+  .fch-ann-popup-media {
+    max-height: 160px;
+  }
+
+  .fch-ann-popup-body {
+    padding: 16px 18px 18px;
+  }
+
+  .fch-ann-popup-body h3 {
+    font-size: 17.5px;
+  }
+}

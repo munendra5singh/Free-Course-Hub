@@ -1,0 +1,761 @@
+﻿<!DOCTYPE html>
+
+<html lang="en">
+<head>
+  <!-- Basic Setup -->
+  <meta charset="utf-8"/>
+  <meta content="width=device-width, initial-scale=1.0, maximum-scale=5.0" name="viewport"/>
+  <title>Free Course Hub | Learn Programming, AI &amp; Digital Skills for Free</title>
+  
+  <!-- SEO Meta Tags -->
+  <meta name="description" content="Discover the best free online courses with verified links. Learn HTML, CSS, JavaScript, Python, Excel, and AI from trusted platforms without spending money."/>
+  <meta name="keywords" content="free online courses, learn coding free, free HTML course, free Python tutorial, advance excel free, FreeCourseHub"/>
+  <meta name="author" content="Munendra Singh"/>
+  <meta name="robots" content="index, follow"/>
+  <link rel="canonical" href="https://freecoursehub.xyz/"/>
+
+  <!-- Open Graph / Facebook / WhatsApp -->
+  <meta property="og:type" content="website"/>
+  <meta property="og:site_name" content="FreeCourseHub"/>
+  <meta property="og:url" content="https://freecoursehub.xyz/"/>
+  <meta property="og:title" content="Free Course Hub | Learn New Skills For Free"/>
+  <meta property="og:description" content="Upgrade your skills with 100% free and verified online course links."/>
+  <meta property="og:image" content="https://freecoursehub.xyz/preview.png"/>
+  <meta property="og:image:secure_url" content="https://freecoursehub.xyz/preview.png"/>
+  <meta property="og:image:type" content="image/png"/>
+  <meta property="og:image:width" content="1200"/>
+  <meta property="og:image:height" content="630"/>
+
+  <!-- Twitter Card Data -->
+  <meta name="twitter:card" content="summary_large_image"/>
+  <meta name="twitter:title" content="Free Course Hub | Learn New Skills For Free"/>
+  <meta name="twitter:description" content="Upgrade your skills with 100% free and verified online course links."/>
+  <meta name="twitter:image" content="https://freecoursehub.xyz/preview.png"/>
+
+  <!-- Mobile Browser Styling -->
+  <meta name="theme-color" content="#2563eb"/>
+
+  <!-- Icons -->
+  <link rel="icon" type="image/png" sizes="32x32" href="favicon.png?v=20261225"/>
+  <link rel="apple-touch-icon" sizes="180x180" href="image/icons/apple-touch-icon.png?v=20261225"/>
+
+ <!-- Google Verification -->
+  <meta name="google-site-verification" content="74yRJHPuUXWth_8720ql3IF-vBLWs7Xo8AvDwHf1Hyg"/>
+
+  <!-- Stylesheets -->
+  <link rel="stylesheet" href="css_files/style.css"/>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"/>
+  <link rel="manifest" href="manifest.webmanifest"/>
+  <meta name="apple-mobile-web-app-capable" content="yes"/>
+  <meta name="apple-mobile-web-app-status-bar-style" content="default"/>
+  <meta name="apple-mobile-web-app-title" content="FreeCourseHub"/>
+  <link rel="stylesheet" href="css_files/pwa.css?v=20261225-logo"/>
+  <link rel="stylesheet" href="css_files/announcements.css"/>
+  <link rel="stylesheet" href="css_files/feedback.css"/>
+</head>
+<body class="home-page">
+<!-- Universal Header -->
+<header>
+<nav class="navbar">
+<a class="logo" href="index.html">
+<i class="fas fa-graduation-cap"></i> FreeCourseHub
+            </a>
+<!-- Desktop Links -->
+<ul class="nav-links"></ul>
+<div class="nav-right-group">
+<button class="theme-toggle-btn" onclick="toggleTheme()" title="Toggle Theme" aria-label="Toggle Dark or Light Theme">
+<i class="fas fa-moon"></i>
+</button>
+<a class="nav-btn" href="#courses">Explore</a>
+<button class="mobile-header-menu-btn" id="mobileHeaderMenuBtn" type="button" aria-label="Open navigation menu">
+<i class="fas fa-bars"></i>
+</button>
+</div>
+</nav>
+</header>
+<!-- Modern Hero Section (Two-Column EdTech Hero) -->
+<section class="hero-container">
+<div class="hero-card">
+<div class="hero-left-content">
+<span class="hero-eyebrow"><i class="fas fa-graduation-cap" aria-hidden="true"></i> YOUR FREE LEARNING DESTINATION</span>
+<h1>Learn New Skills <span class="hero-highlight">For Free</span></h1>
+<p>Discover high-quality free online courses from trusted learning platforms. Build practical skills, explore new opportunities and grow your career without spending a single rupee.</p>
+<div class="hero-actions">
+<a class="hero-pill-btn" href="#courses"><i class="fas fa-play-circle" aria-hidden="true"></i> Browse Free Courses</a>
+<a class="hero-sub-link" href="sections/Courses.html">Explore Learning Tracks <i class="fas fa-arrow-right" aria-hidden="true"></i></a>
+</div>
+<div class="hero-trust-row">
+<span><i class="fas fa-check-circle" aria-hidden="true"></i> Free Learning</span>
+<span><i class="fas fa-layer-group" aria-hidden="true"></i> Curated Courses</span>
+<span><i class="fas fa-bolt" aria-hidden="true"></i> Skill Development</span>
+</div>
+</div>
+<div class="hero-right-img-box">
+<div class="hero-visual-frame">
+<img alt="Students Learning Online" src="https://images.unsplash.com/photo-1516321318423-f06f85e504b3?w=800&amp;auto=format&amp;fit=crop&amp;q=80"/>
+<div class="hero-float-card">
+<div class="hero-float-icon"><i class="fas fa-award" aria-hidden="true"></i></div>
+<div>
+<strong>100% Free Access</strong>
+<span>Verified Video Courses</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Continue Learning Section -->
+<section class="continue-learning-section" id="continueLearningSection" aria-label="Continue Learning">
+<div class="cl-header-row">
+<div>
+<h2 class="modern-section-title cl-title">Continue Learning</h2>
+<p class="modern-section-subtitle cl-subtitle">Pick up right where you left off.</p>
+</div>
+<a class="cl-history-link" id="clViewHistoryBtn" href="sections/favorites.html?tab=history" style="display:none;">
+<i class="fas fa-history" aria-hidden="true"></i> View Watch History
+</a>
+</div>
+<div id="continueLearningContainer"></div>
+</section>
+<!-- Live Counter Badge -->
+<div class="live-counter-section">
+<a class="members-badge-live" href="sections/contact.html#followers-section">
+<span class="pulse-dot"></span>
+<span class="live-text">ACTIVE COMMUNITY</span>
+<span class="count-number memberCount">0</span>
+</a>
+</div>
+<!-- Search Section -->
+<section class="search-section">
+<div class="search-box">
+<i class="fas fa-search" aria-hidden="true"></i>
+<input id="searchInput" placeholder="Search courses by name, topic or keyword..." type="text" aria-label="Search courses by name, topic or keyword"/>
+</div>
+</section>
+<!-- Learning Features Section -->
+<section class="bento-section">
+<h2 class="modern-section-title">Everything You Need to Start Learning</h2>
+<p class="modern-section-subtitle">Explore free learning resources designed to help you grow your skills.</p>
+<div class="bento-grid features-grid-4">
+<div class="bento-card">
+<div class="icon-box"><i class="fas fa-layer-group" aria-hidden="true"></i></div>
+<h3>Structured Learning Paths</h3>
+<p>Follow organized learning journeys with carefully selected courses and resources.</p>
+</div>
+<div class="bento-card">
+<div class="icon-box"><i class="fas fa-route" aria-hidden="true"></i></div>
+<h3>Curated Tracks</h3>
+<p>Explore subject-based learning collections designed to help you develop practical skills.</p>
+</div>
+<div class="bento-card">
+<div class="icon-box"><i class="fas fa-heart" aria-hidden="true"></i></div>
+<h3>Interactive Bookmarks</h3>
+<p>Save your favorite courses and quickly return to the resources you love.</p>
+</div>
+<div class="bento-card">
+<div class="icon-box"><i class="fas fa-shield-alt" aria-hidden="true"></i></div>
+<h3>Secure Learning Links</h3>
+<p>Access carefully organized learning resources with reliable external course links.</p>
+</div>
+</div>
+</section>
+<!-- Courses Catalog Section -->
+<section class="courses" id="courses">
+<h2 class="modern-section-title">Popular Free Courses</h2>
+<p class="modern-section-subtitle">Discover useful courses selected to help you learn something new.</p>
+<div class="course-grid" id="courseGrid"></div>
+<div class="view-more-container">
+<button class="view-more-btn" id="viewMoreBtn">View More Courses</button>
+</div>
+</section>
+<!-- CTA Section -->
+<section class="cta">
+<h2>Start Your Learning Journey Today</h2>
+<p>Thousands of free learning resources are waiting for you. Choose a course and start building your future.</p>
+<a class="cta-btn" href="sections/Courses.html">Explore Courses</a>
+</section>
+<!-- Project Links -->
+<div class="project-buttons-container">
+<a class="btn-project" href="https://munendra5singh.github.io/Project-Hub/" rel="noopener" target="_blank"><i class="fas fa-folder-open" aria-hidden="true"></i> All Projects</a>
+<a class="btn-project" href="https://mswebsolutions.online/english/index.html" rel="noopener" target="_blank"><i class="fas fa-globe" aria-hidden="true"></i> Web Solutions</a>
+<a class="btn-project" href="https://munendra5singh.github.io/Project-Hub/projects/p-11-ExcelSuperGuru/index.html" rel="noopener" target="_blank"><i class="fas fa-table" aria-hidden="true"></i> ExcelSuperGuru</a>
+</div>
+<!-- Balanced Full Width Footer -->
+<footer class="site-footer">
+<div class="footer-inner">
+<div class="footer-main-grid">
+<!-- Column 1: Brand -->
+<div class="footer-brand-col">
+<a class="footer-logo" href="index.html">
+<i class="fas fa-graduation-cap"></i> FreeCourseHub
+                    </a>
+<p>Your destination for finding the best verified free online courses and learning paths.</p>
+</div>
+<!-- Column 2: Explore -->
+<div class="footer-nav-col">
+<h4 class="footer-col-title">Explore</h4>
+<ul class="footer-list">
+<li><a href="index.html">Home</a></li>
+<li><a href="sections/Courses.html">Courses</a></li>
+<li><a href="sections/blog.html">Blog Articles</a></li>
+</ul>
+</div>
+<!-- Column 3: Support -->
+<div class="footer-nav-col">
+<h4 class="footer-col-title">Support</h4>
+<ul class="footer-list">
+<li><a href="sections/contact.html">Contact Us</a></li>
+<li><a href="sections/about.html">About Us</a></li>
+<li><a href="sections/privacy-policy.html">Privacy Policy</a></li>
+<li><a href="sections/favorites.html">My Learning</a></li>
+</ul>
+</div>
+<!-- Column 4: Connect With Us -->
+<div class="footer-social-col">
+<h4 class="footer-col-title">Connect With Us</h4>
+<div class="footer-social-grid">
+    <a class="social-pill yt" href="https://www.youtube.com/@munendra-tcm" rel="noopener noreferrer" target="_blank" title="YouTube"><i class="fab fa-youtube"></i></a>
+    <a class="social-pill gh" href="https://github.com/munendra5singh" rel="noopener noreferrer" target="_blank" title="GitHub"><i class="fab fa-github"></i></a>
+    <a class="social-pill ig" href="https://www.instagram.com/munendra_tcm?igsh=c3F6aDUxYTVlNmhz" rel="noopener noreferrer" target="_blank" title="Instagram"><i class="fab fa-instagram"></i></a>
+    <a class="social-pill wa" href="https://wa.me/919105523282" rel="noopener noreferrer" target="_blank" title="WhatsApp"><i class="fab fa-whatsapp"></i></a>
+    <a class="social-pill fb" href="https://www.facebook.com/share/1E47B3eucZ/" rel="noopener noreferrer" target="_blank" title="Facebook"><i class="fab fa-facebook-f"></i></a>
+    <a class="social-pill li" href="https://www.linkedin.com/in/munendra-singh-7706443b3/" rel="noopener noreferrer" target="_blank" title="LinkedIn"><i class="fab fa-linkedin-in"></i></a>
+</div>
+</div>
+</div>
+<!-- Disclaimer & Copyright -->
+<div class="footer-bottom-disclaimer">
+<p>© 2026 FreeCourseHub. All educational material belongs to their respective creators.</p>
+<p style="font-size: 12px; color: #94a3b8; margin-top: 4px;">
+                    All courses and videos belong to their respective owners. We only organize and share free educational links.
+                </p>
+<div class="footer-legal-links" style="margin-top: 8px;">
+<a href="sections/about.html">About Us</a> | 
+                    <a href="sections/privacy-policy.html">Privacy Policy</a>
+</div>
+</div>
+</div>
+</footer>
+<!-- YouTube-Style Mobile Bottom Navigation Bar -->
+<nav class="mobile-bottom-nav" id="mobileBottomNav">
+<a class="mobile-nav-item active" href="index.html" title="Home">
+<i class="fas fa-home"></i>
+</a>
+<a class="mobile-nav-item" href="sections/Courses.html" title="Courses">
+<i class="fas fa-book-open"></i>
+</a>
+<a class="mobile-nav-item" href="sections/favorites.html" title="Favorites">
+<i class="fas fa-heart"></i>
+</a>
+<button class="mobile-nav-item" id="openDrawerBtn" title="Menu" type="button">
+<i class="fas fa-bars"></i>
+</button>
+</nav>
+<!-- Mobile Slide-Up Drawer & Overlay -->
+<div class="mobile-menu-overlay" id="drawerOverlay"></div>
+<div class="mobile-menu-drawer" id="mobileDrawer">
+<div class="drawer-handle"></div>
+<ul class="drawer-links"></ul>
+</div>
+<!-- External JavaScript Files -->
+<script src="js_files/all_courses.js"></script>
+<script src="js_files/youtube-player.js"></script>
+<script src="js_files/theme.js"></script>
+<script src="js_files/footer.js"></script>
+<script src="js_files/analytics.js"></script>
+<script src="js_files/navigation.js?v=20261225-logo"></script>
+<script src="js_files/pwa.js?v=20261225-logo"></script>
+<script src="js_files/community.js" type="module"></script>
+<script src="js_files/firebase-config.js" type="module"></script>
+<script src="js_files/site-sync.js?v=20261224-nav" type="module"></script>
+<script src="js_files/push-config.js"></script>
+<script src="js_files/push-notifications.js" type="module"></script>
+<!-- Interactive Course Rendering & Favorites/Share System -->
+<script>
+        const container = document.getElementById("courseGrid");
+        const searchInput = document.getElementById("searchInput");
+        const viewMoreBtn = document.getElementById("viewMoreBtn");
+        const bentoSection = document.querySelector(".bento-section");
+        
+        let isExpanded = false; 
+
+        function getFavorites() {
+            try {
+                const parsed = JSON.parse(localStorage.getItem("favorites"));
+                return Array.isArray(parsed) ? parsed : [];
+            } catch (e) { return []; }
+        }
+
+        function toggleLike(event, courseId) {
+            event.stopPropagation();
+            event.preventDefault();
+            let favorites = getFavorites();
+            const btn = event.currentTarget;
+            const icon = btn.querySelector("i");
+
+            if (favorites.includes(courseId)) {
+                favorites = favorites.filter(id => id !== courseId);
+                btn.classList.remove("liked");
+                icon.className = "far fa-heart";
+                if (window.FCHAnalytics) {
+                    window.FCHAnalytics.track("course_like", { course_id: String(courseId), action: "unlike" }, String(courseId) + ":unlike");
+                    window.FCHAnalytics.track("course_favorite", { course_id: String(courseId), action: "remove" }, String(courseId) + ":remove");
+                }
+            } else {
+                favorites.push(courseId);
+                btn.classList.add("liked");
+                icon.className = "fas fa-heart";
+                if (window.FCHAnalytics) {
+                    window.FCHAnalytics.track("course_like", { course_id: String(courseId), action: "like" }, String(courseId) + ":like");
+                    window.FCHAnalytics.track("course_favorite", { course_id: String(courseId), action: "add" }, String(courseId) + ":add");
+                }
+            }
+            localStorage.setItem("favorites", JSON.stringify(favorites));
+        }
+
+        function shareCourse(event, courseName, courseLink) {
+            event.stopPropagation();
+            event.preventDefault();
+            if (window.FCHAnalytics) {
+                window.FCHAnalytics.track("course_share", {
+                    content_type: "course",
+                    item_name: String(courseName || "")
+                }, String(courseName));
+            }
+            const fullUrl = courseLink.startsWith("http") ? courseLink : window.location.origin + "/" + courseLink;
+            const shareData = {
+                title: `${courseName} - Free Course`,
+                text: `Explore this verified free course on FreeCourseHub: ${courseName}`,
+                url: fullUrl
+            };
+
+            if (navigator.share) {
+                navigator.share(shareData).catch(() => {});
+            } else if (navigator.clipboard) {
+                navigator.clipboard.writeText(fullUrl).then(() => {
+                    alert("Course link successfully copied to clipboard!");
+                }).catch(() => {
+                    alert("Course Link: " + fullUrl);
+                });
+            } else {
+                alert("Course Link: " + fullUrl);
+            }
+        }
+
+        function getDailyCourses(data) {
+            const seed = new Date().toDateString();
+            let shuffled = [...data].sort(() => {
+                return 0.5 - Math.abs(Math.sin(seed.length + Date.parse(seed)));
+            });
+            return shuffled.slice(0, 9);
+        }
+
+        function renderCourses(filter = "") {
+            if (typeof allCoursesMasterData === 'undefined' || !container) return;
+
+            const sourceData = (filter.length > 0) 
+                ? allCoursesMasterData.filter(c => c.name.toLowerCase().includes(filter.toLowerCase()))
+                : getDailyCourses(allCoursesMasterData);
+
+            container.innerHTML = ""; 
+
+            if (sourceData.length === 0 && filter.length > 0) {
+                container.innerHTML = `
+                    <div class="empty-search-container">
+                        <i class="fas fa-search"></i>
+                        <h3>ओह! "${filter}" के लिए कोई कोर्स नहीं मिला</h3>
+                        <p>शायद आपने कुछ गलत टाइप किया है, या यह कोर्स अभी हमारी लाइब्रेरी में नहीं है।</p>
+                        <div class="empty-search-wrapper-btn">
+                            <button onclick="location.reload()" class="course-btn">वापस जाएं</button>
+                            <a href="sections/Courses.html" class="course-btn">Find Your Perfect Path 🎯</a>
+                        </div>
+                    </div>`;
+                viewMoreBtn.style.display = "none";
+                return;
+            }
+
+            if (filter.length > 0) {
+                if (window.FCHAnalytics) {
+                    window.FCHAnalytics.trackSearchDebounced(filter, sourceData.length, "All");
+                }
+                viewMoreBtn.style.display = "none";
+                displayItems(sourceData);
+            } else {
+                viewMoreBtn.style.display = "inline-block";
+                const configuredLimit = (typeof FreeCourseYouTube !== "undefined" && typeof FreeCourseYouTube.getSiteSettings === "function")
+                    ? Number(FreeCourseYouTube.getSiteSettings().coursesPerPage || 6)
+                    : 6;
+                const limit = isExpanded ? Math.max(12, configuredLimit + 3) : configuredLimit;
+                displayItems(sourceData.slice(0, limit));
+                viewMoreBtn.textContent = isExpanded ? "Show Less" : "View More Courses";
+            }
+        }
+
+        function displayItems(data) {
+            const favorites = getFavorites();
+            data.forEach(course => {
+                const desc = course.description || course.desc || "Learn this skill effectively.";
+                const courseIdentifier = course.id || course.name;
+                const isLiked = favorites.includes(courseIdentifier);
+
+                const linkAttrs = (typeof FreeCourseYouTube !== 'undefined')
+                    ? FreeCourseYouTube.getCourseLinkAttrs(course, "sections/course-player.html")
+                    : `href="${course.link}" target="_blank" rel="noopener"`;
+                const imgAttrs = (typeof FreeCourseYouTube !== 'undefined')
+                    ? FreeCourseYouTube.getCourseImageAttrs(course)
+                    : `src="${course.img}"`;
+
+                container.innerHTML += `
+                    <div class="course-card" data-name="${course.name}">
+                        <div class="card-actions-top">
+                            <button type="button" class="action-circle-btn share-btn" onclick="shareCourse(event, '${course.name.replace(/'/g, "\\'")}', '${course.link}')" title="Share Course">
+                                <i class="fas fa-share-alt"></i>
+                            </button>
+                            <button type="button" class="action-circle-btn like-btn ${isLiked ? 'liked' : ''}" onclick="toggleLike(event, '${courseIdentifier}')" title="Save to Favorites">
+                                <i class="${isLiked ? 'fas' : 'far'} fa-heart"></i>
+                            </button>
+                        </div>
+                        <img ${imgAttrs} alt="${course.name}" loading="lazy">
+                        <h3>${course.name}</h3>
+                        <p>${desc}</p>
+                        <a ${linkAttrs} class="course-btn">View Course</a>
+                    </div>
+                `;
+            });
+        }
+
+        searchInput.addEventListener("input", (e) => {
+            const value = e.target.value;
+            isExpanded = false;
+            
+            if (bentoSection) {
+                bentoSection.style.display = (value.length > 0) ? "none" : "block";
+            }
+            
+            renderCourses(value);
+            
+            if (value.length > 0) {
+                document.getElementById("courses").scrollIntoView({ behavior: 'smooth' });
+            }
+        });
+
+        viewMoreBtn.addEventListener("click", () => {
+            isExpanded = !isExpanded;
+            renderCourses();
+        });
+
+        // --- YouTube-Style Scroll Hide/Show Logic ---
+        const bottomNav = document.getElementById("mobileBottomNav");
+        let lastScrollY = window.scrollY;
+
+        window.addEventListener("scroll", () => {
+            if (window.innerWidth > 1023) return;
+            const currentScrollY = window.scrollY;
+            
+            if (currentScrollY > lastScrollY && currentScrollY > 70) {
+                bottomNav.classList.add("nav-hidden");
+            } else {
+                bottomNav.classList.remove("nav-hidden");
+            }
+            lastScrollY = currentScrollY;
+        }, { passive: true });
+
+        // --- Mobile Drawer Controls ---
+        const openDrawerBtn = document.getElementById("openDrawerBtn");
+        const drawerOverlay = document.getElementById("drawerOverlay");
+        const mobileDrawer = document.getElementById("mobileDrawer");
+
+        function openMobileDrawer() {
+            mobileDrawer.classList.add("active");
+            drawerOverlay.classList.add("active");
+            document.body.style.overflow = "hidden";
+        }
+
+        function closeMobileDrawer() {
+            mobileDrawer.classList.remove("active");
+            drawerOverlay.classList.remove("active");
+            document.body.style.overflow = "";
+        }
+
+        const mobileHeaderMenuBtn = document.getElementById("mobileHeaderMenuBtn");
+        if (openDrawerBtn) openDrawerBtn.addEventListener("click", openMobileDrawer);
+        if (mobileHeaderMenuBtn) mobileHeaderMenuBtn.addEventListener("click", openMobileDrawer);
+        if (drawerOverlay) drawerOverlay.addEventListener("click", closeMobileDrawer);
+
+        // Fallback Theme Toggle
+        if (typeof toggleTheme !== 'function') {
+            window.toggleTheme = function() {
+                document.body.classList.toggle("dark-mode");
+                const isDark = document.body.classList.contains("dark-mode");
+                const icons = document.querySelectorAll(".theme-toggle-btn i, .drawer-links button i");
+                icons.forEach(icon => {
+                    icon.className = isDark ? "fas fa-sun" : "fas fa-moon";
+                });
+            };
+        }
+
+        function escapeHtmlHome(str) {
+            return String(str || "")
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#39;");
+        }
+
+        function formatLastWatchedHome(isoString) {
+            if (!isoString) return "";
+            const d = new Date(isoString);
+            if (Number.isNaN(d.getTime())) return "";
+            return d.toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" }) +
+                " • " +
+                d.toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit" });
+        }
+
+        function getHomeCourseProgress(courseId) {
+            let activityMap = {};
+            let completedArr = [];
+            try { activityMap = JSON.parse(localStorage.getItem("fch_course_activity")) || {}; } catch (e) { activityMap = {}; }
+            try {
+                const raw = JSON.parse(localStorage.getItem("fch_progress_" + courseId));
+                if (Array.isArray(raw)) completedArr = raw;
+            } catch (e) { completedArr = []; }
+
+            const act = activityMap[courseId] || {};
+            const totalLessons = Number(act.totalLessons) || 0;
+            const completedCount = Math.max(completedArr.length, Number(act.completedCount) || 0);
+            const percent = totalLessons > 0 ? Math.min(100, Math.round((completedCount / totalLessons) * 100)) : 0;
+            return { totalLessons, completedCount, percent };
+        }
+
+        function resolveHomeHistoryCourse(courseId) {
+            if (typeof allCoursesMasterData !== "undefined") {
+                const pub = allCoursesMasterData.find(c => (c.id === courseId || c.name === courseId));
+                if (pub) return { course: pub, isPersonal: false };
+            }
+            try {
+                const personal = JSON.parse(localStorage.getItem("fch_personal_courses")) || [];
+                const found = personal.find(c => c.id === courseId);
+                if (found) return { course: found, isPersonal: true };
+            } catch (e) {}
+            return null;
+        }
+
+        function renderContinueLearning() {
+            const containerEl = document.getElementById("continueLearningContainer");
+            const historyBtn = document.getElementById("clViewHistoryBtn");
+            if (!containerEl) return;
+
+            let rawHistory = [];
+            try { rawHistory = JSON.parse(localStorage.getItem("fch_watch_history")) || []; } catch (e) { rawHistory = []; }
+
+            const dedupMap = new Map();
+            if (Array.isArray(rawHistory)) {
+                rawHistory.forEach(item => {
+                    if (!item || !item.courseId) return;
+                    const existing = dedupMap.get(item.courseId);
+                    const tNew = new Date(item.lastWatchedAt || 0).getTime() || 0;
+                    const tOld = existing ? (new Date(existing.lastWatchedAt || 0).getTime() || 0) : -1;
+                    if (!existing || tNew >= tOld) dedupMap.set(item.courseId, item);
+                });
+            }
+
+            // Fallback to fch_course_activity if watch history is empty
+            if (dedupMap.size === 0) {
+                try {
+                    const actMap = JSON.parse(localStorage.getItem("fch_course_activity")) || {};
+                    Object.keys(actMap).forEach(cid => {
+                        const act = actMap[cid];
+                        if (act && act.played) {
+                            dedupMap.set(cid, { courseId: cid, lastWatchedAt: act.lastPlayedAt || "" });
+                        }
+                    });
+                } catch (e) {}
+            }
+
+            const entries = Array.from(dedupMap.values())
+                .sort((a, b) => (new Date(b.lastWatchedAt || 0).getTime() || 0) - (new Date(a.lastWatchedAt || 0).getTime() || 0))
+                .map(entry => {
+                    const resolved = resolveHomeHistoryCourse(entry.courseId);
+                    return resolved ? { entry, course: resolved.course, isPersonal: resolved.isPersonal } : null;
+                })
+                .filter(Boolean);
+
+            if (entries.length === 0) {
+                if (historyBtn) historyBtn.style.display = "none";
+                containerEl.innerHTML = `
+                    <div class="cl-empty-card">
+                        <div class="cl-empty-icon"><i class="fas fa-book-reader" aria-hidden="true"></i></div>
+                        <div class="cl-empty-text">
+                            <h3>You haven't started learning yet.</h3>
+                            <p>Pick any free course and your progress will automatically appear here.</p>
+                        </div>
+                        <a href="sections/Courses.html" class="cl-cta-btn">Explore Courses</a>
+                    </div>
+                `;
+                return;
+            }
+
+            if (historyBtn) historyBtn.style.display = "inline-flex";
+
+            const top = entries[0];
+            const cid = top.course.id || top.course.name;
+            const prog = getHomeCourseProgress(cid);
+            const lastWatchedText = formatLastWatchedHome(top.entry.lastWatchedAt);
+
+            function getResumeMeta(courseId, entry) {
+                let lessonIdx = (entry && typeof entry.lastLessonIndex === "number") ? entry.lastLessonIndex : 0;
+                let sec = (entry && typeof entry.lastTimestamp === "number") ? entry.lastTimestamp : 0;
+                try {
+                    const store = JSON.parse(localStorage.getItem("fch_course_resume_v1")) || {};
+                    const r = store[courseId];
+                    if (r && typeof r === "object") {
+                        if (typeof r.lessonIndex === "number") lessonIdx = r.lessonIndex;
+                        if (typeof r.timestamp === "number") sec = r.timestamp;
+                    }
+                } catch (e) {}
+                return {
+                    lessonIndex: Math.max(0, Math.floor(lessonIdx || 0)),
+                    timestamp: Math.max(0, Math.floor(sec || 0))
+                };
+            }
+
+            function formatResumeClock(sec) {
+                const s = Math.max(0, Math.floor(sec || 0));
+                const mins = Math.floor(s / 60);
+                const rem = s % 60;
+                return `${mins}:${String(rem).padStart(2, "0")}`;
+            }
+
+            const topResume = getResumeMeta(cid, top.entry);
+            const resumeQs = `&lesson=${encodeURIComponent(topResume.lessonIndex)}&t=${encodeURIComponent(topResume.timestamp)}`;
+            const isYtCourse = typeof FreeCourseYouTube !== "undefined" && FreeCourseYouTube.isYouTubeCourse(top.course);
+            const playerHref = top.isPersonal
+                ? `sections/course-player.html?personal=${encodeURIComponent(cid)}${resumeQs}`
+                : (isYtCourse ? `sections/course-player.html?id=${encodeURIComponent(cid)}${resumeQs}` : null);
+            const linkAttrs = playerHref
+                ? `href="${playerHref}"`
+                : (typeof FreeCourseYouTube !== "undefined"
+                    ? FreeCourseYouTube.getCourseLinkAttrs(top.course, "sections/course-player.html")
+                    : `href="${top.course.link}" target="_blank" rel="noopener noreferrer"`);
+            const fallbackThumb = (typeof FreeCourseYouTube !== "undefined") ? FreeCourseYouTube.DEFAULT_THUMBNAIL_FALLBACK : "";
+            let resolvedThumb = "";
+            let ytVid = "";
+            if (top.isPersonal) {
+                resolvedThumb = top.course.customThumbnail || top.course.autoThumbnail || (typeof FreeCourseYouTube !== "undefined" ? FreeCourseYouTube.resolveCourseThumbnail(top.course) : "");
+            } else if (typeof FreeCourseYouTube !== "undefined") {
+                resolvedThumb = FreeCourseYouTube.resolveCourseThumbnail(top.course);
+                if ((!resolvedThumb || resolvedThumb === fallbackThumb) && top.course.img) {
+                    resolvedThumb = top.course.img;
+                }
+                ytVid = FreeCourseYouTube.extractYouTubeVideoId(top.course) || "";
+            } else {
+                resolvedThumb = top.course.img || "";
+            }
+            const imgAttrs = `src="${escapeHtmlHome(resolvedThumb || fallbackThumb)}" data-yt-vid="${escapeHtmlHome(ytVid)}" onerror="if(typeof FreeCourseYouTube!=='undefined')FreeCourseYouTube.handleThumbnailError(this)"`;
+
+            const resumeTag = prog.totalLessons > 0 && prog.completedCount >= prog.totalLessons
+                ? " • Completed"
+                : (topResume.lessonIndex > 0 || topResume.timestamp > 0
+                    ? ` • Video ${topResume.lessonIndex + 1} (${formatResumeClock(topResume.timestamp)})`
+                    : "");
+            const lessonMeta = (prog.totalLessons > 0
+                ? `${prog.completedCount} / ${prog.totalLessons} Lessons Completed`
+                : (prog.completedCount > 0 ? `${prog.completedCount} Lesson${prog.completedCount === 1 ? "" : "s"} Completed` : "In Progress")) + resumeTag;
+
+            let recentHtml = "";
+            if (entries.length > 1) {
+                const others = entries.slice(1, 3).map(item => {
+                    const ocid = item.course.id || item.course.name;
+                    const oprog = getHomeCourseProgress(ocid);
+                    const oResume = getResumeMeta(ocid, item.entry);
+                    const oQs = `&lesson=${encodeURIComponent(oResume.lessonIndex)}&t=${encodeURIComponent(oResume.timestamp)}`;
+                    const oIsYt = typeof FreeCourseYouTube !== "undefined" && FreeCourseYouTube.isYouTubeCourse(item.course);
+                    const oLinkAttrs = item.isPersonal
+                        ? `href="sections/course-player.html?personal=${encodeURIComponent(ocid)}${oQs}"`
+                        : (oIsYt
+                            ? `href="sections/course-player.html?id=${encodeURIComponent(ocid)}${oQs}"`
+                            : (typeof FreeCourseYouTube !== "undefined"
+                                ? FreeCourseYouTube.getCourseLinkAttrs(item.course, "sections/course-player.html")
+                                : `href="${item.course.link}"`));
+                    const pctLabel = oprog.totalLessons > 0 ? `${oprog.percent}%` : "Resume";
+                    return `
+                        <a ${oLinkAttrs} class="cl-recent-chip">
+                            <span class="cl-recent-name">${escapeHtmlHome(item.course.name)}</span>
+                            <span class="cl-recent-pct">${pctLabel} <i class="fas fa-arrow-right" aria-hidden="true"></i></span>
+                        </a>
+                    `;
+                }).join("");
+                recentHtml = `<div class="cl-recent-row"><span class="cl-recent-label">Recently watched:</span>${others}</div>`;
+            }
+
+            containerEl.innerHTML = `
+                <div class="cl-featured-card">
+                    <div class="cl-top-pair">
+                        <a ${linkAttrs} class="cl-thumb-wrap" aria-label="Continue ${escapeHtmlHome(top.course.name)}">
+                            <img ${imgAttrs} alt="${escapeHtmlHome(top.course.name)}" loading="lazy"/>
+                        </a>
+                        <div class="cl-title-meta">
+                            <div class="cl-meta-row">
+                                <span class="cl-badge"><i class="fas fa-play-circle" aria-hidden="true"></i> Last Played</span>
+                                ${lastWatchedText ? `<span class="cl-date"><i class="far fa-clock" aria-hidden="true"></i> ${escapeHtmlHome(lastWatchedText)}</span>` : ""}
+                            </div>
+                            <h3>${escapeHtmlHome(top.course.name)}</h3>
+                        </div>
+                    </div>
+                    <div class="cl-content">
+                        <div class="cl-progress-box">
+                            <div class="cl-progress-head">
+                                <span>Learning Progress</span>
+                                <strong>${prog.percent}%</strong>
+                            </div>
+                            <div class="cl-progress-track">
+                                <div class="cl-progress-fill" style="width: ${prog.percent}%;"></div>
+                            </div>
+                            <div class="cl-progress-meta">${lessonMeta}</div>
+                        </div>
+                        <div class="cl-actions-row">
+                            <a ${linkAttrs} class="cl-cta-btn"><i class="fas fa-play" aria-hidden="true"></i> Continue Learning</a>
+                        </div>
+                        ${recentHtml}
+                    </div>
+                </div>
+            `;
+        }
+
+        function applyRemoteSiteSettings() {
+            if (typeof FreeCourseYouTube === "undefined" || typeof FreeCourseYouTube.getSiteSettings !== "function") return;
+            const s = FreeCourseYouTube.getSiteSettings();
+            const h1 = document.querySelector(".hero-section h1, .hero-content h1, main h1");
+            const heroSub = document.querySelector(".hero-section p, .hero-content p");
+            if (h1 && s.heroHeading && !h1.dataset.keepOriginal) {
+                h1.textContent = s.heroHeading;
+            }
+            if (heroSub && s.heroSubheading && heroSub.closest(".hero-section, .hero-content")) {
+                heroSub.textContent = s.heroSubheading;
+            }
+            if (s.defaultTheme === "dark") {
+                try {
+                    if (!localStorage.getItem("siteTheme")) {
+                        document.body.classList.add("dark-mode");
+                    }
+                } catch (e) {}
+            }
+        }
+
+        document.addEventListener("DOMContentLoaded", () => {
+            renderContinueLearning();
+            renderCourses();
+            window.addEventListener("storage", renderContinueLearning);
+            window.addEventListener("pageshow", renderContinueLearning);
+            window.addEventListener("fch:catalog-updated", () => {
+                applyRemoteSiteSettings();
+                renderContinueLearning();
+                renderCourses(searchInput ? searchInput.value : "");
+            });
+        });
+    </script>
+  <script src="js_files/announcements.js" type="module"></script>
+  <script src="js_files/feedback.js" type="module"></script>
+</body>
+</html>

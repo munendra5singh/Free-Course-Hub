@@ -1,0 +1,7 @@
+name = "freecoursehub-api"
+main = "src/index.js"
+compatibility_date = "2024-12-01"
+
+[vars]
+# Optional: restrict CORS to your production domain(s) (leave commented for testing)
+# ALLOWED_ORIGIN = "https://freecoursehub.xyz"

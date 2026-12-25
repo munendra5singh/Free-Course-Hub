@@ -1,0 +1,631 @@
+﻿<!DOCTYPE html>
+
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta content="width=device-width, initial-scale=1.0, maximum-scale=5.0" name="viewport"/>
+  <title>About Us | FreeCourseHub - Free Online Learning Directory</title>
+
+  <!-- SEO Meta Tags -->
+  <meta name="description" content="Learn about FreeCourseHub, our mission to make high-quality programming, AI, and digital skills education accessible to everyone for free."/>
+  <meta name="keywords" content="about freecoursehub, free online education mission, free coding courses directory, learn skills free"/>
+  <meta name="author" content="Munendra Singh"/>
+  <meta name="robots" content="index, follow"/>
+  <link rel="canonical" href="https://freecoursehub.xyz/about.html"/>
+
+  <!-- Open Graph / Facebook / WhatsApp -->
+  <meta property="og:type" content="website"/>
+  <meta property="og:site_name" content="FreeCourseHub"/>
+  <meta property="og:url" content="https://freecoursehub.xyz/about.html"/>
+  <meta property="og:title" content="About Us | FreeCourseHub"/>
+  <meta property="og:description" content="Discover our mission to organize free, verified educational resources worldwide."/>
+  <meta property="og:image" content="https://freecoursehub.xyz/preview.png"/>
+  <meta property="og:image:secure_url" content="https://freecoursehub.xyz/preview.png"/>
+  <meta property="og:image:type" content="image/png"/>
+  <meta property="og:image:width" content="1200"/>
+  <meta property="og:image:height" content="630"/>
+
+  <!-- Twitter Card Data -->
+  <meta name="twitter:card" content="summary_large_image"/>
+  <meta name="twitter:title" content="About Us | FreeCourseHub"/>
+  <meta name="twitter:description" content="Discover our mission to organize free, verified educational resources worldwide."/>
+  <meta name="twitter:image" content="https://freecoursehub.xyz/preview.png"/>
+
+  <!-- Mobile Browser Styling -->
+  <meta name="theme-color" content="#2563eb"/>
+
+  <!-- Icons -->
+  <link rel="icon" type="image/png" sizes="32x32" href="../favicon.png?v=20261225"/>
+  <link rel="apple-touch-icon" sizes="180x180" href="../image/icons/apple-touch-icon.png?v=20261225"/>
+
+  <!-- Stylesheets -->
+  <link rel="stylesheet" href="../css_files/style.css"/>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"/>
+  <link rel="manifest" href="../manifest.webmanifest"/>
+  <meta name="apple-mobile-web-app-capable" content="yes"/>
+  <meta name="apple-mobile-web-app-status-bar-style" content="default"/>
+  <meta name="apple-mobile-web-app-title" content="FreeCourseHub"/>
+  <link rel="stylesheet" href="../css_files/pwa.css?v=20261225-logo"/>
+  <link rel="stylesheet" href="../css_files/announcements.css"/>
+  <link rel="stylesheet" href="../css_files/feedback.css"/>
+</head>
+<body class="contact-page">
+<!-- Top Navigation (Desktop standard, Mobile compact) -->
+<header style="background: none; padding: 0;">
+<nav class="navbar" id="topNavbar">
+<a class="logo" href="../index.html">
+<i class="fas fa-graduation-cap"></i> FreeCourseHub
+            </a>
+<!-- Desktop Links -->
+<ul class="nav-links"></ul>
+<div class="nav-right-tools">
+<button class="theme-toggle-btn" onclick="toggleTheme()" title="Toggle Theme">
+<i class="fas fa-moon"></i>
+</button>
+<a class="nav-btn" href="../sections/Courses.html">Explore</a>
+</div>
+</nav>
+</header>
+<!-- Modern Creator Hero Card -->
+<section class="hero-container">
+<div class="hero-card">
+<div class="hero-left-content">
+<h1>Meet Munendra Singh</h1>
+<p>Welcome to FreeCourseHub. I share free verified programming, web development, AI, and technology learning resources to help students and developers master new skills without any financial barrier.</p>
+<div class="hero-actions">
+<button class="hero-pill-btn" onclick="openPopup()">+ Join Community</button>
+<a class="hero-pill-btn" href="https://wa.me/919105523282" rel="noopener noreferrer" style="background: #25D366; color: #fff;" target="_blank">WhatsApp Me</a>
+</div>
+</div>
+<div class="hero-right-img-box">
+<img alt="Munendra Singh - Creator of FreeCourseHub" onerror="this.src='https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=400&amp;auto=format&amp;fit=crop&amp;q=80'" src="../image/my_photo.png"/>
+</div>
+</div>
+</section>
+<!-- Key Platform Stats -->
+<section class="stats">
+<div class="stat-box">
+<h2>100+</h2>
+<p>Free Courses</p>
+</div>
+<div class="stat-box">
+<h2>5K+</h2>
+<p>Active Learners</p>
+</div>
+<div class="stat-box">
+<h2>24/7</h2>
+<p>Resource Access</p>
+</div>
+</section>
+<!-- Community & Members Section -->
+<section class="followers-section" id="followers-section">
+<h2>Community Members</h2>
+<div style="text-align: center; margin-bottom: 20px;">
+<span class="members-badge">
+<span class="pulse-dot"></span>
+                ACTIVE MEMBERS <span class="count-number" id="memberCount">0</span>
+</span>
+</div>
+<div class="followers-container" id="followerGrid"></div>
+<div style="text-align: center; margin-top: 10px;">
+<button class="follow-btn" onclick="openPopup()">+ Follow Me</button>
+</div>
+</section>
+<!-- Follower Join Modal Popup (Original Untouched) -->
+<div class="modal" id="followPopup" style="display: none;">
+<div class="modal-content">
+<span class="close" onclick="closePopup()">×</span>
+<h3>Join My Community</h3>
+<input id="userName" placeholder="Enter your name" type="text"/>
+<input id="userPhone" placeholder="Enter phone number" type="text"/>
+<div class="gender-container">
+<span class="gender-label">Gender:</span>
+<label class="toggle-switch">
+<input id="genderToggle" onchange="toggleGenderText()" type="checkbox"/>
+<span class="slider"></span>
+</label>
+<span class="gender-text male-mode" id="genderText">Male 👨‍💼</span>
+</div>
+<button class="submit-btn" onclick="addFollower()">Submit</button>
+</div>
+</div>
+<!-- Social Links Bento Grid (4 Official Contact Options Only) -->
+<section class="social-section">
+<h2 class="social-title">Connect With Me</h2>
+<div class="social-grid contact-four-grid" id="publicContactGrid">
+  <!-- Rendered dynamically from FreeCourseYouTube.getContactCards() -->
+</div>
+</section>
+<!-- WhatsApp Support Section -->
+<div class="contact-box">
+<h2>Need Assistance with Any Course?</h2>
+<p>Have questions about roadmap selection or encounter broken links? Reach out directly.</p>
+<a class="whatsapp-btn" href="https://wa.me/919105523282" rel="noopener noreferrer" target="_blank">
+<i class="fab fa-whatsapp"></i> Message on WhatsApp
+        </a>
+</div>
+
+<!-- Direct Contact Message Form (Saved to Firestore) -->
+<section class="contact-box" style="margin-top: 24px;" aria-label="Send Us a Message">
+  <h2>Send Us a Message</h2>
+  <p>Have a course suggestion, feedback, or support question? Send it directly to the FreeCourseHub team.</p>
+  <form id="publicContactMsgForm" style="max-width: 560px; margin: 18px auto 0; text-align: left; display: flex; flex-direction: column; gap: 12px;">
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px;">
+      <input type="text" id="pubMsgName" class="adm-input" placeholder="Your Name *" required />
+      <input type="email" id="pubMsgEmail" class="adm-input" placeholder="Your Email *" required />
+    </div>
+    <input type="text" id="pubMsgSubject" class="adm-input" placeholder="Subject (optional)" />
+    <textarea id="pubMsgBody" class="adm-input adm-textarea" rows="3" placeholder="Write your message *" required></textarea>
+    <p id="pubMsgStatus" style="display:none; font-size: 13.5px; font-weight: 600; margin: 0;"></p>
+    <button type="submit" id="pubMsgSubmitBtn" class="whatsapp-btn" style="border: none; cursor: pointer; background: var(--brand, #4f46e5); justify-content: center;">
+      <i class="fas fa-paper-plane"></i> Send Message
+    </button>
+  </form>
+</section>
+
+<!-- Admin Access Trigger (Opens Separate Admin Login Page in New Tab) -->
+<div class="admin-access-bar">
+  <a href="../admin-login.html" target="_blank" rel="noopener noreferrer" id="contactSettingsBtn" class="admin-access-btn" style="text-decoration: none;">
+    <i class="fas fa-shield-alt"></i> Admin &amp; Settings
+  </a>
+</div>
+
+<!-- Balanced Full Width Footer -->
+<footer class="site-footer">
+<div class="footer-inner">
+<div class="footer-main-grid">
+<!-- Column 1: Brand -->
+<div class="footer-brand-col">
+<a class="footer-logo" href="../index.html">
+<i class="fas fa-graduation-cap"></i> FreeCourseHub
+                    </a>
+<p>Your destination for finding the best verified free online courses and learning paths.</p>
+</div>
+<!-- Column 2: Explore -->
+<div class="footer-nav-col">
+<h4 class="footer-col-title">Explore</h4>
+<ul class="footer-list">
+<li><a href="../index.html">Home</a></li>
+<li><a href="../sections/Courses.html">Courses</a></li>
+<li><a href="../sections/blog.html">Blog Articles</a></li>
+</ul>
+</div>
+<!-- Column 3: Support -->
+<div class="footer-nav-col">
+<h4 class="footer-col-title">Support</h4>
+<ul class="footer-list">
+<li><a href="../sections/contact.html">Contact Us</a></li>
+<li><a href="../sections/about.html">About Us</a></li>
+<li><a href="../sections/privacy-policy.html">Privacy Policy</a></li>
+<li><a href="../sections/favorites.html">My Learning</a></li>
+</ul>
+</div>
+<!-- Column 4: Connect With Us -->
+<div class="footer-social-col">
+<h4 class="footer-col-title">Connect With Us</h4>
+<div class="footer-social-grid">
+    <a class="social-pill yt" href="https://www.youtube.com/@munendra-tcm" rel="noopener noreferrer" target="_blank" title="YouTube"><i class="fab fa-youtube"></i></a>
+    <a class="social-pill gh" href="https://github.com/munendra5singh" rel="noopener noreferrer" target="_blank" title="GitHub"><i class="fab fa-github"></i></a>
+    <a class="social-pill ig" href="https://www.instagram.com/munendra_tcm?igsh=c3F6aDUxYTVlNmhz" rel="noopener noreferrer" target="_blank" title="Instagram"><i class="fab fa-instagram"></i></a>
+    <a class="social-pill wa" href="https://wa.me/919105523282" rel="noopener noreferrer" target="_blank" title="WhatsApp"><i class="fab fa-whatsapp"></i></a>
+    <a class="social-pill fb" href="https://www.facebook.com/share/1E47B3eucZ/" rel="noopener noreferrer" target="_blank" title="Facebook"><i class="fab fa-facebook-f"></i></a>
+    <a class="social-pill li" href="https://www.linkedin.com/in/munendra-singh-7706443b3/" rel="noopener noreferrer" target="_blank" title="LinkedIn"><i class="fab fa-linkedin-in"></i></a>
+</div>
+</div>
+</div>
+<!-- Disclaimer & Copyright -->
+<div class="footer-bottom-disclaimer">
+<p>© 2026 FreeCourseHub. All educational material belongs to their respective creators.</p>
+<p style="font-size: 12px; color: #94a3b8; margin-top: 4px;">
+                    All courses and videos belong to their respective owners. We only organize and share free educational links.
+                </p>
+<div class="footer-legal-links" style="margin-top: 8px;">
+<a href="../sections/about.html">About Us</a> | 
+                    <a href="../sections/privacy-policy.html">Privacy Policy</a>
+</div>
+</div>
+</div>
+</footer>
+<!-- YouTube-Style Mobile Bottom Navigation Bar -->
+<nav class="mobile-bottom-nav" id="mobileBottomNav">
+<a class="mobile-nav-item" href="../index.html" title="Home">
+<i class="fas fa-home"></i>
+</a>
+<a class="mobile-nav-item" href="../sections/Courses.html" title="Courses">
+<i class="fas fa-book-open"></i>
+</a>
+<a class="mobile-nav-item" href="../sections/favorites.html" title="Favorites">
+<i class="fas fa-heart"></i>
+</a>
+<button class="mobile-nav-item" id="mobileMenuTrigger" title="Menu" type="button">
+<i class="fas fa-bars"></i>
+</button>
+</nav>
+<!-- Mobile Slide-Up Menu Drawer & Backdrop Overlay -->
+<div class="mobile-menu-overlay" id="mobileMenuOverlay"></div>
+<div class="mobile-menu-drawer" id="mobileMenuDrawer">
+<div class="drawer-handle"></div>
+<ul class="drawer-links"></ul>
+</div>
+<!-- Notification Toast Element -->
+<div id="toast" style="visibility: hidden; min-width: 320px; background: #ffffff; color: #333; text-align: center; border-radius: 15px; padding: 20px; position: fixed; z-index: 10010; left: 50%; top: 20px; transform: translateX(-50%); box-shadow: 0 10px 30px rgba(0,0,0,0.2); border-left: 8px solid #25D366; font-family: sans-serif;">
+<p id="toastName" style="margin: 0; font-weight: bold; font-size: 18px; color: #25D366;"></p>
+<p style="margin: 10px 0; font-size: 14px;">Thank you for joining FreeCourseHub. Saath milkar seekhte hain! 🚀</p>
+<a class="whatsapp-highlight" href="https://whatsapp.com/channel/0029Vb8KkbI6hENqSupf7h1h" style="color: #25D366; font-weight: bold; text-decoration: none;" target="_blank" rel="noopener noreferrer">📱 Follow WhatsApp Channel</a>
+</div>
+<audio id="toastSound" src="https://assets.mixkit.co/active_storage/sfx/2869/2869-preview.mp3"></audio>
+
+<!-- Interactive Scripts & Navigation Logic -->
+<script>
+// ==========================================
+// 1. POPUP & FOLLOWER LOGIC (Sound + Toast)
+// ==========================================
+
+function openPopup() {
+  const popup = document.getElementById("followPopup");
+  if (popup) {
+    popup.style.display = "flex";
+  }
+}
+
+function closePopup() {
+  const popup = document.getElementById("followPopup");
+  if (popup) {
+    popup.style.display = "none";
+  }
+}
+
+function toggleGenderText() {
+  const toggle = document.getElementById("genderToggle");
+  const genderText = document.getElementById("genderText");
+  if (toggle && genderText) {
+    if (toggle.checked) {
+      genderText.innerHTML = "Female 👩‍💼";
+      genderText.className = "gender-text female-mode";
+    } else {
+      genderText.innerHTML = "Male 👨‍💼";
+      genderText.className = "gender-text male-mode";
+    }
+  }
+}
+
+function addFollower() {
+  const userNameInput = document.getElementById("userName");
+  const userPhoneInput = document.getElementById("userPhone");
+  const name = userNameInput ? userNameInput.value.trim() : "";
+
+  if (!name) {
+    alert("Kripya apna naam enter karein!");
+    return;
+  }
+
+  // 1. Popup Modal band karein
+  closePopup();
+
+  // 2. Sound play karein
+  const sound = document.getElementById("toastSound");
+  if (sound) {
+    sound.currentTime = 0;
+    sound.play().catch((err) => {
+      console.log("Audio play error:", err);
+    });
+  }
+
+  // 3. Toast notification dikhayein
+  const toast = document.getElementById("toast");
+  const toastName = document.getElementById("toastName");
+  if (toast && toastName) {
+    toastName.innerText = `Welcome, ${name}! 🎉`;
+    toast.style.visibility = "visible";
+
+    // 4 second baad toast hide karein
+    setTimeout(() => {
+      toast.style.visibility = "hidden";
+    }, 4000);
+  }
+
+  // 4. Member count update karein (+1)
+  const memberCountElem = document.getElementById("memberCount");
+  if (memberCountElem) {
+    let currentCount = parseInt(memberCountElem.innerText, 10) || 0;
+    memberCountElem.innerText = currentCount + 1;
+  }
+
+  // Input fields clear karein
+  if (userNameInput) userNameInput.value = "";
+  if (userPhoneInput) userPhoneInput.value = "";
+}
+
+// Modal ke bahar click hone par popup close karna
+window.addEventListener("click", function (event) {
+  const popup = document.getElementById("followPopup");
+  if (event.target === popup) {
+    popup.style.display = "none";
+  }
+});
+
+// Window scope mapping (Inline HTML compatibility ke liye)
+window.openPopup = openPopup;
+window.closePopup = closePopup;
+window.toggleGenderText = toggleGenderText;
+window.addFollower = addFollower;
+
+
+// ==========================================
+// 2. COURSES, FAVORITES & SHARING LOGIC
+// ==========================================
+
+const grid = document.getElementById("allCourseGrid");
+const searchInput = document.getElementById("searchInput");
+
+function getFavorites() {
+  return JSON.parse(localStorage.getItem("favorites")) || [];
+}
+
+function toggleLike(event, courseId) {
+  event.stopPropagation();
+  event.preventDefault();
+  let favorites = getFavorites();
+  const btn = event.currentTarget;
+  const icon = btn.querySelector("i");
+
+  if (favorites.includes(courseId)) {
+    favorites = favorites.filter((id) => id !== courseId);
+    btn.classList.remove("liked");
+    if (icon) icon.className = "far fa-heart";
+  } else {
+    favorites.push(courseId);
+    btn.classList.add("liked");
+    if (icon) icon.className = "fas fa-heart";
+  }
+  localStorage.setItem("favorites", JSON.stringify(favorites));
+}
+
+function shareCourse(event, courseId, courseName) {
+  event.stopPropagation();
+  event.preventDefault();
+
+  const shareUrl = `https://freecoursehub.xyz/share.html?id=${encodeURIComponent(courseId)}`;
+  const shareText = `Explore this verified free course on FreeCourseHub: ${courseName}`;
+
+  if (navigator.share) {
+    navigator.share({
+      title: `${courseName} - FreeCourseHub`,
+      text: shareText,
+      url: shareUrl,
+    }).catch(() => {});
+  } else if (navigator.clipboard) {
+    navigator.clipboard.writeText(shareUrl).then(() => {
+      alert("Course share link copied to clipboard!");
+    }).catch(() => {
+      prompt("Copy this link to share:", shareUrl);
+    });
+  } else {
+    prompt("Copy this link to share:", shareUrl);
+  }
+}
+
+function renderAllCourses(filter = "") {
+  if (typeof allCoursesMasterData === "undefined" || !grid) return;
+  grid.innerHTML = "";
+
+  const favorites = getFavorites();
+  const data = filter.length > 0
+    ? allCoursesMasterData.filter((c) => c.name.toLowerCase().includes(filter.toLowerCase()))
+    : allCoursesMasterData;
+
+  data.forEach((course) => {
+    const desc = course.description || course.desc || "Learn this skill effectively.";
+    const courseIdentifier = course.id || course.name;
+    const isLiked = favorites.includes(courseIdentifier);
+
+    const linkAttrs = (typeof FreeCourseYouTube !== "undefined")
+      ? FreeCourseYouTube.getCourseLinkAttrs(course, "course-player.html")
+      : `href="${course.link}" target="_blank" rel="noopener"`;
+    const imgAttrs = (typeof FreeCourseYouTube !== "undefined")
+      ? FreeCourseYouTube.getCourseImageAttrs(course)
+      : `src="${course.img}"`;
+
+    grid.innerHTML += `
+      <div class="course-card" id="${course.id || ""}" data-name="${course.name}" style="transition: all 0.5s ease;">
+        <div class="card-actions-top">
+          <button type="button" class="action-circle-btn share-btn" onclick="shareCourse(event, '${course.id || course.name}', '${course.name.replace(/'/g, "\\'")}')" title="Share Course">
+            <i class="fas fa-share-alt"></i>
+          </button>
+          <button type="button" class="action-circle-btn like-btn ${isLiked ? "liked" : ""}" onclick="toggleLike(event, '${courseIdentifier}')" title="Save to Favorites">
+            <i class="${isLiked ? "fas" : "far"} fa-heart"></i>
+          </button>
+        </div>
+        <img ${imgAttrs} alt="${course.name}" loading="lazy">
+        <h3>${course.name}</h3>
+        <p>${desc}</p>
+        <a ${linkAttrs} class="course-btn">View Course</a>
+      </div>
+    `;
+  });
+
+  if (!filter) {
+    checkAndHighlightTargetCourse();
+  }
+}
+
+function checkAndHighlightTargetCourse() {
+  const urlParams = new URLSearchParams(window.location.search);
+  const targetCourseId = urlParams.get("course") || urlParams.get("id");
+
+  if (targetCourseId) {
+    setTimeout(() => {
+      const targetElement = document.getElementById(targetCourseId);
+      if (targetElement) {
+        targetElement.scrollIntoView({ behavior: "smooth", block: "center" });
+        targetElement.style.transition = "all 0.4s ease-in-out";
+        targetElement.style.border = "5px solid #ef4444";
+        targetElement.style.boxShadow = "0 0 30px rgba(239, 68, 68, 0.6), 0 10px 25px rgba(0, 0, 0, 0.15)";
+        targetElement.style.transform = "scale(1.05)";
+
+        setTimeout(() => {
+          targetElement.style.border = "";
+          targetElement.style.boxShadow = "";
+          targetElement.style.transform = "";
+        }, 4000);
+      }
+    }, 300);
+  }
+}
+
+if (searchInput) {
+  searchInput.addEventListener("input", (e) => {
+    renderAllCourses(e.target.value);
+  });
+}
+
+window.toggleLike = toggleLike;
+window.shareCourse = shareCourse;
+
+
+// ==========================================
+// 3. NAVIGATION, DRAWER & INITIALIZERS
+// ==========================================
+
+document.addEventListener("DOMContentLoaded", () => {
+  renderAllCourses();
+
+  // Mobile Bottom Bar Scroll Hide/Show
+  let lastScrollY = window.pageYOffset || document.documentElement.scrollTop;
+  const bottomNav = document.getElementById("mobileBottomNav");
+
+  window.addEventListener("scroll", () => {
+    if (window.innerWidth > 1023 || !bottomNav) return;
+    const currentScrollY = window.pageYOffset || document.documentElement.scrollTop;
+
+    if (currentScrollY > lastScrollY && currentScrollY > 70) {
+      bottomNav.classList.add("nav-hidden");
+    } else {
+      bottomNav.classList.remove("nav-hidden");
+    }
+    lastScrollY = currentScrollY <= 0 ? 0 : currentScrollY;
+  }, { passive: true });
+
+  // Slide-Up Drawer Handlers
+  const menuTrigger = document.getElementById("mobileMenuTrigger");
+  const menuDrawer = document.getElementById("mobileMenuDrawer");
+  const menuOverlay = document.getElementById("mobileMenuOverlay");
+
+  window.openDrawer = function () {
+    if (menuDrawer) menuDrawer.classList.add("active");
+    if (menuOverlay) menuOverlay.classList.add("active");
+    document.body.style.overflow = "hidden";
+  };
+
+  window.closeDrawer = function () {
+    if (menuDrawer) menuDrawer.classList.remove("active");
+    if (menuOverlay) menuOverlay.classList.remove("active");
+    document.body.style.overflow = "";
+  };
+
+  if (menuTrigger) menuTrigger.addEventListener("click", openDrawer);
+  if (menuOverlay) menuOverlay.addEventListener("click", closeDrawer);
+});
+
+function renderPublicContactCards() {
+  const grid = document.getElementById("publicContactGrid");
+  if (!grid || typeof FreeCourseYouTube === "undefined") return;
+  const cards = FreeCourseYouTube.getContactCards();
+  grid.innerHTML = "";
+
+  cards.forEach(card => {
+    if (card.visible === false) return;
+    const isMail = card.id === "email" || String(card.url || "").startsWith("mailto:");
+    const targetAttrs = isMail ? "" : ' rel="noopener noreferrer" target="_blank"';
+    const colorStyle = card.color ? ` style="color: ${card.color};"` : "";
+
+    grid.innerHTML += `
+      <a class="social-card" href="${card.url}"${targetAttrs}>
+        <i class="${card.icon}"${colorStyle}></i>
+        <h3>${card.title}</h3>
+        <p>${card.desc}</p>
+      </a>
+    `;
+  });
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  renderPublicContactCards();
+  window.addEventListener('fch:catalog-updated', renderPublicContactCards);
+
+  const msgForm = document.getElementById('publicContactMsgForm');
+  if (msgForm) {
+    msgForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const statusEl = document.getElementById('pubMsgStatus');
+      const btn = document.getElementById('pubMsgSubmitBtn');
+      const name = (document.getElementById('pubMsgName') || {}).value || '';
+      const email = (document.getElementById('pubMsgEmail') || {}).value || '';
+      const subject = (document.getElementById('pubMsgSubject') || {}).value || '';
+      const message = (document.getElementById('pubMsgBody') || {}).value || '';
+
+      if (!window.FCHPublicContact || !window.FCHPublicContact.submitMessage) {
+        if (statusEl) {
+          statusEl.textContent = 'Messaging service is initializing. Please try again.';
+          statusEl.style.color = '#dc2626';
+          statusEl.style.display = 'block';
+        }
+        return;
+      }
+
+      if (btn) {
+        btn.disabled = true;
+        btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Sending...';
+      }
+      try {
+        await window.FCHPublicContact.submitMessage({ name, email, subject, message });
+        msgForm.reset();
+        if (statusEl) {
+          statusEl.textContent = 'Message sent! Thank you for reaching out.';
+          statusEl.style.color = '#16a34a';
+          statusEl.style.display = 'block';
+        }
+      } catch (err) {
+        if (statusEl) {
+          statusEl.textContent = (err && err.message) ? err.message : 'Unable to send message right now.';
+          statusEl.style.color = '#dc2626';
+          statusEl.style.display = 'block';
+        }
+      } finally {
+        if (btn) {
+          btn.disabled = false;
+          btn.innerHTML = '<i class="fas fa-paper-plane"></i> Send Message';
+        }
+      }
+    });
+  }
+});
+
+// Fallback Theme Switcher
+if (typeof toggleTheme !== "function") {
+  window.toggleTheme = function () {
+    document.body.classList.toggle("dark-mode");
+    const isDark = document.body.classList.contains("dark-mode");
+    const icons = document.querySelectorAll(".theme-toggle-btn i, .drawer-links button i");
+    icons.forEach((icon) => {
+      icon.className = isDark ? "fas fa-sun" : "fas fa-moon";
+    });
+  };
+}
+</script>
+<script src="../js_files/all_courses.js"></script>
+<script src="../js_files/youtube-player.js"></script>
+<script src="../js_files/theme.js"></script>
+<script src="../js_files/footer.js"></script>
+<script src="../js_files/analytics.js"></script>
+<script src="../js_files/navigation.js?v=20261225-logo"></script>
+<script src="../js_files/pwa.js?v=20261225-logo"></script>
+<script src="../js_files/firebase-config.js" type="module"></script>
+<script src="../js_files/site-sync.js?v=20261224-nav" type="module"></script>
+<script src="../js_files/push-config.js"></script>
+<script src="../js_files/push-notifications.js" type="module"></script>
+<script src="../js_files/community.js" type="module"></script>
+  <script src="../js_files/announcements.js" type="module"></script>
+  <script src="../js_files/feedback.js" type="module"></script>
+</body>
+</html>

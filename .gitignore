@@ -1,0 +1,15 @@
+# One-time admin setup script & local Service Account credentials
+set-admin-claim.cjs
+*firebase-adminsdk*.json
+*service-account*.json
+*serviceAccount*.json
+service-account.json
+.env
+.env.*
+node_modules/
+
+# wrangler files
+.wrangler
+.dev.vars*
+!.dev.vars.example
+!.env.example

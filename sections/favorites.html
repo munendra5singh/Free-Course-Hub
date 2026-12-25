@@ -1,0 +1,588 @@
+﻿<!DOCTYPE html>
+
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta content="width=device-width, initial-scale=1.0, maximum-scale=5.0" name="viewport"/>
+  <title>My Learning | FreeCourseHub - Free Online Learning Directory</title>
+
+  <!-- SEO Meta Tags -->
+  <meta name="description" content="Learn about FreeCourseHub, our mission to make high-quality programming, AI, and digital skills education accessible to everyone for free."/>
+  <meta name="keywords" content="about freecoursehub, free online education mission, free coding courses directory, learn skills free"/>
+  <meta name="author" content="Munendra Singh"/>
+  <meta name="robots" content="index, follow"/>
+  <link rel="canonical" href="https://freecoursehub.xyz/about.html"/>
+
+  <!-- Open Graph / Facebook / WhatsApp -->
+  <meta property="og:type" content="website"/>
+  <meta property="og:site_name" content="FreeCourseHub"/>
+  <meta property="og:url" content="https://freecoursehub.xyz/about.html"/>
+  <meta property="og:title" content="About Us | FreeCourseHub"/>
+  <meta property="og:description" content="Discover our mission to organize free, verified educational resources worldwide."/>
+  <meta property="og:image" content="https://freecoursehub.xyz/preview.png"/>
+  <meta property="og:image:secure_url" content="https://freecoursehub.xyz/preview.png"/>
+  <meta property="og:image:type" content="image/png"/>
+  <meta property="og:image:width" content="1200"/>
+  <meta property="og:image:height" content="630"/>
+
+  <!-- Twitter Card Data -->
+  <meta name="twitter:card" content="summary_large_image"/>
+  <meta name="twitter:title" content="About Us | FreeCourseHub"/>
+  <meta name="twitter:description" content="Discover our mission to organize free, verified educational resources worldwide."/>
+  <meta name="twitter:image" content="https://freecoursehub.xyz/preview.png"/>
+
+  <!-- Mobile Browser Styling -->
+  <meta name="theme-color" content="#2563eb"/>
+
+  <!-- Icons -->
+  <link rel="icon" type="image/png" sizes="32x32" href="../favicon.png?v=20261225"/>
+  <link rel="apple-touch-icon" sizes="180x180" href="../image/icons/apple-touch-icon.png?v=20261225"/>
+
+  <!-- Stylesheets -->
+  <link rel="stylesheet" href="../css_files/style.css"/>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"/>
+  <link rel="manifest" href="../manifest.webmanifest"/>
+  <meta name="apple-mobile-web-app-capable" content="yes"/>
+  <meta name="apple-mobile-web-app-status-bar-style" content="default"/>
+  <meta name="apple-mobile-web-app-title" content="FreeCourseHub"/>
+  <link rel="stylesheet" href="../css_files/pwa.css?v=20261225-logo"/>
+  <link rel="stylesheet" href="../css_files/announcements.css"/>
+  <link rel="stylesheet" href="../css_files/feedback.css"/>
+</head>
+<body class="favorites-page">
+<!-- Top Navigation (Desktop standard, Mobile compact) -->
+<header style="background: none; padding: 0;">
+<nav class="navbar" id="topNavbar">
+<a class="logo" href="../index.html">
+<i class="fas fa-graduation-cap"></i> FreeCourseHub
+            </a>
+<!-- Desktop Links -->
+<ul class="nav-links"></ul>
+<div class="nav-right-tools">
+<button class="theme-toggle-btn" onclick="toggleTheme()" title="Toggle Theme">
+<i class="fas fa-moon"></i>
+</button>
+<a class="nav-btn" href="../sections/Courses.html">Explore</a>
+</div>
+</nav>
+</header>
+<!-- Modern Hero Section (Dual-Column Frame) -->
+<section class="hero-container">
+<div class="hero-card">
+<div class="hero-left-content">
+<h1>My Learning</h1>
+<p>Access your liked courses and watch history in one place. Track your progress and pick up right where you left off!</p>
+<div class="hero-actions">
+<a class="hero-pill-btn" href="../sections/Courses.html">+ Add More Courses</a>
+</div>
+</div>
+<div class="hero-right-img-box">
+<img alt="Personalized Learning Library" src="https://images.unsplash.com/photo-1501504905252-473c47e087f8?w=600&amp;auto=format&amp;fit=crop&amp;q=80"/>
+</div>
+</div>
+</section>
+<!-- My Learning Tabs & Panels -->
+<section class="fav-container">
+<div class="ml-tabs-bar" role="tablist" aria-label="My Learning sections">
+<button type="button" class="ml-tab-btn active" id="tabLikedBtn" role="tab" aria-selected="true" aria-controls="likedCoursesPanel" data-tab="liked">
+<span class="ml-tab-label"><span aria-hidden="true">❤️</span> Liked Courses</span>
+<span class="ml-tab-count" id="likedCountBadge">0</span>
+</button>
+<button type="button" class="ml-tab-btn" id="tabHistoryBtn" role="tab" aria-selected="false" aria-controls="watchHistoryPanel" data-tab="history">
+<span class="ml-tab-label"><span aria-hidden="true">🕒</span> Watch History</span>
+<span class="ml-tab-count" id="historyCountBadge">0</span>
+</button>
+<button type="button" class="ml-tab-btn" id="tabPersonalBtn" role="tab" aria-selected="false" aria-controls="personalPlayerPanel" data-tab="personal">
+<span class="ml-tab-label"><span aria-hidden="true">▶️</span> Personal Player</span>
+<span class="ml-tab-count" id="personalCountBadge">0</span>
+</button>
+</div>
+<div id="likedCoursesPanel" class="ml-tab-panel active" role="tabpanel" aria-labelledby="tabLikedBtn">
+<div class="course-grid" id="favoritesGrid">
+<div class="empty-message">
+<i aria-hidden="true" class="far fa-heart" style="font-size: 50px; color: #ef4444; margin-bottom: 15px;"></i>
+<h2>Loading your collection...</h2>
+<p style="margin-bottom:20px; color: var(--text-muted);">Please wait while we retrieve your liked courses.</p>
+</div>
+</div>
+</div>
+<div id="watchHistoryPanel" class="ml-tab-panel" role="tabpanel" aria-labelledby="tabHistoryBtn" hidden>
+<div class="course-grid" id="watchHistoryGrid">
+<div class="empty-message">
+<i aria-hidden="true" class="fas fa-history" style="font-size: 50px; color: var(--brand); margin-bottom: 15px;"></i>
+<h2>No watch history yet</h2>
+<p style="margin-bottom:20px; color: var(--text-muted);">Start playing any course video and your watch history will appear here.</p>
+<a href="Courses.html" class="hero-pill-btn" style="background: var(--brand); color:#fff;">Explore Courses</a>
+</div>
+</div>
+</div>
+<div id="personalPlayerPanel" class="ml-tab-panel" role="tabpanel" aria-labelledby="tabPersonalBtn" hidden>
+<section class="personal-player-section ml-personal-section" id="personalPlayerSection" aria-label="Personal Player">
+<div class="pp-header-row">
+<div class="pp-title-group">
+<h2><i class="fas fa-play-circle" aria-hidden="true"></i> Personal Player</h2>
+<p>Save your own YouTube playlists and watch them inside FreeCourseHub.</p>
+</div>
+<button type="button" class="pp-add-btn" id="ppAddCourseBtn">
+<i class="fas fa-plus" aria-hidden="true"></i> Add Personal Course
+</button>
+</div>
+<form class="pp-form-card" id="ppCourseForm" style="display:none;" novalidate>
+<input type="hidden" id="ppEditId" value=""/>
+<h3 class="pp-form-title" id="ppFormTitle">Add New Personal Course</h3>
+<div class="pp-form-grid">
+<div class="pp-fields-col">
+<div class="pp-field">
+<label for="ppCourseName">Course Name *</label>
+<input type="text" id="ppCourseName" placeholder="e.g. My React Playlist" required/>
+</div>
+<div class="pp-field">
+<label for="ppCourseUrl">YouTube Playlist URL *</label>
+<input type="url" id="ppCourseUrl" placeholder="https://www.youtube.com/playlist?list=..." required/>
+<span class="pp-detect-badge" id="ppUrlBadge">Paste a YouTube playlist or video URL</span>
+</div>
+<div class="pp-field">
+<label for="ppCustomThumbUrl">Custom Thumbnail URL (Optional)</label>
+<input type="url" id="ppCustomThumbUrl" placeholder="Auto-detected from YouTube if left blank"/>
+</div>
+<div class="pp-field">
+<label for="ppCustomThumbFile">Or Upload Thumbnail Image</label>
+<input type="file" id="ppCustomThumbFile" accept="image/*"/>
+</div>
+</div>
+<div class="pp-preview-col">
+<span class="pp-preview-label">Thumbnail Preview</span>
+<div class="pp-preview-frame">
+<img id="ppThumbPreview" alt="Personal Course Thumbnail Preview"/>
+</div>
+</div>
+</div>
+<p class="pp-error-msg" id="ppFormError" style="display:none;"></p>
+<div class="pp-form-actions">
+<button type="button" class="pp-btn-sec" id="ppCancelBtn">Cancel</button>
+<button type="submit" class="pp-btn-pri" id="ppSaveBtn">Save Course</button>
+</div>
+</form>
+<div class="pp-grid" id="personalCourseGrid"></div>
+</section>
+</div>
+</section>
+<!-- Balanced Full Width Footer -->
+<footer class="site-footer">
+<div class="footer-inner">
+<div class="footer-main-grid">
+<!-- Column 1: Brand -->
+<div class="footer-brand-col">
+<a class="footer-logo" href="../index.html">
+<i class="fas fa-graduation-cap"></i> FreeCourseHub
+                    </a>
+<p>Your destination for finding the best verified free online courses and learning paths.</p>
+</div>
+<!-- Column 2: Explore -->
+<div class="footer-nav-col">
+<h4 class="footer-col-title">Explore</h4>
+<ul class="footer-list">
+<li><a href="../index.html">Home</a></li>
+<li><a href="../sections/Courses.html">Courses</a></li>
+<li><a href="../sections/blog.html">Blog Articles</a></li>
+</ul>
+</div>
+<!-- Column 3: Support -->
+<div class="footer-nav-col">
+<h4 class="footer-col-title">Support</h4>
+<ul class="footer-list">
+<li><a href="../sections/contact.html">Contact Us</a></li>
+<li><a href="../sections/about.html">About Us</a></li>
+<li><a href="../sections/privacy-policy.html">Privacy Policy</a></li>
+<li><a href="../sections/favorites.html">My Learning</a></li>
+</ul>
+</div>
+<!-- Column 4: Connect With Us -->
+<div class="footer-social-col">
+<h4 class="footer-col-title">Connect With Us</h4>
+<div class="footer-social-grid">
+    <a class="social-pill yt" href="https://www.youtube.com/@munendra-tcm" rel="noopener noreferrer" target="_blank" title="YouTube"><i class="fab fa-youtube"></i></a>
+    <a class="social-pill gh" href="https://github.com/munendra5singh" rel="noopener noreferrer" target="_blank" title="GitHub"><i class="fab fa-github"></i></a>
+    <a class="social-pill ig" href="https://www.instagram.com/munendra_tcm?igsh=c3F6aDUxYTVlNmhz" rel="noopener noreferrer" target="_blank" title="Instagram"><i class="fab fa-instagram"></i></a>
+    <a class="social-pill wa" href="https://wa.me/919105523282" rel="noopener noreferrer" target="_blank" title="WhatsApp"><i class="fab fa-whatsapp"></i></a>
+    <a class="social-pill fb" href="https://www.facebook.com/share/1E47B3eucZ/" rel="noopener noreferrer" target="_blank" title="Facebook"><i class="fab fa-facebook-f"></i></a>
+    <a class="social-pill li" href="https://www.linkedin.com/in/munendra-singh-7706443b3/" rel="noopener noreferrer" target="_blank" title="LinkedIn"><i class="fab fa-linkedin-in"></i></a>
+</div>
+</div>
+</div>
+<!-- Disclaimer & Copyright -->
+<div class="footer-bottom-disclaimer">
+<p>© 2026 FreeCourseHub. All educational material belongs to their respective creators.</p>
+<p style="font-size: 12px; color: #94a3b8; margin-top: 4px;">
+                    All courses and videos belong to their respective owners. We only organize and share free educational links.
+                </p>
+<div class="footer-legal-links" style="margin-top: 8px;">
+<a href="../sections/about.html">About Us</a> | 
+                    <a href="../sections/privacy-policy.html">Privacy Policy</a>
+</div>
+</div>
+</div>
+</footer>
+<!-- YouTube-Style Mobile Bottom Navigation Bar -->
+<nav class="mobile-bottom-nav" id="mobileBottomNav">
+<a class="mobile-nav-item" href="../index.html" title="Home">
+<i class="fas fa-home"></i>
+</a>
+<a class="mobile-nav-item" href="../sections/Courses.html" title="Courses">
+<i class="fas fa-book-open"></i>
+</a>
+<a class="mobile-nav-item active" href="../sections/favorites.html" title="Favorites">
+<i class="fas fa-heart"></i>
+</a>
+<button class="mobile-nav-item" id="mobileMenuTrigger" title="Menu" type="button">
+<i class="fas fa-bars"></i>
+</button>
+</nav>
+<!-- Mobile Slide-Up Menu Drawer & Backdrop Overlay -->
+<div class="mobile-menu-overlay" id="mobileMenuOverlay"></div>
+<div class="mobile-menu-drawer" id="mobileMenuDrawer">
+<div class="drawer-handle"></div>
+<ul class="drawer-links"></ul>
+</div>
+<!-- Scripts -->
+<script>
+        // --- My Learning Dynamic Render Logic ---
+        function escapeHtml(str) {
+            return String(str || "")
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#39;");
+        }
+
+        function findCourseById(courseId) {
+            if (typeof allCoursesMasterData === "undefined") return null;
+            return allCoursesMasterData.find(c => (c.id === courseId || c.name === courseId)) || null;
+        }
+
+        function getCourseProgressSummary(courseData) {
+            const cid = courseData.id || courseData.name;
+            let activityMap = {};
+            let completedArr = [];
+            try {
+                activityMap = JSON.parse(localStorage.getItem("fch_course_activity")) || {};
+            } catch (e) { activityMap = {}; }
+            try {
+                const raw = JSON.parse(localStorage.getItem("fch_progress_" + cid));
+                if (Array.isArray(raw)) completedArr = raw;
+            } catch (e) { completedArr = []; }
+
+            const act = activityMap[cid] || {};
+            const totalLessons = Number(act.totalLessons) || 0;
+            const completedCount = Math.max(completedArr.length, Number(act.completedCount) || 0);
+            const played = Boolean(act.played || completedCount > 0);
+
+            if (totalLessons > 0) {
+                const percent = Math.min(100, Math.round((completedCount / totalLessons) * 100));
+                return { hasProgress: true, played, completedCount, totalLessons, percent };
+            }
+            if (completedCount > 0) {
+                return { hasProgress: true, played: true, completedCount, totalLessons: 0, percent: null };
+            }
+            return { hasProgress: false, played, completedCount: 0, totalLessons: 0, percent: 0 };
+        }
+
+        function buildProgressMarkup(progress, showWhenZero = false) {
+            if (!progress.hasProgress && !showWhenZero) return "";
+            if (progress.totalLessons > 0) {
+                const pct = progress.percent !== null ? progress.percent : 0;
+                return `
+                    <div class="ml-card-progress">
+                        <div class="ml-card-progress-head">
+                            <span>Learning Progress</span>
+                            <span>${pct}%</span>
+                        </div>
+                        <div class="ml-card-progress-track">
+                            <div class="ml-card-progress-fill" style="width: ${pct}%;"></div>
+                        </div>
+                        <div class="ml-card-progress-meta">${progress.completedCount} / ${progress.totalLessons} Lessons Completed</div>
+                    </div>
+                `;
+            }
+            if (progress.completedCount > 0) {
+                return `
+                    <div class="ml-card-progress">
+                        <div class="ml-card-progress-meta">${progress.completedCount} Lesson${progress.completedCount === 1 ? "" : "s"} Completed</div>
+                    </div>
+                `;
+            }
+            return `
+                <div class="ml-card-progress">
+                    <div class="ml-card-progress-head">
+                        <span>Learning Progress</span>
+                        <span>0%</span>
+                    </div>
+                    <div class="ml-card-progress-track">
+                        <div class="ml-card-progress-fill" style="width: 0%;"></div>
+                    </div>
+                    <div class="ml-card-progress-meta">In Progress</div>
+                </div>
+            `;
+        }
+
+        function formatLastWatched(isoString) {
+            if (!isoString) return "Recently watched";
+            const d = new Date(isoString);
+            if (Number.isNaN(d.getTime())) return "Recently watched";
+            return d.toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" }) +
+                " • " +
+                d.toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit" });
+        }
+
+        function updateTabCounts(likedCount, historyCount, personalCount) {
+            const likedBadge = document.getElementById("likedCountBadge");
+            const historyBadge = document.getElementById("historyCountBadge");
+            const personalBadge = document.getElementById("personalCountBadge");
+            if (likedBadge && typeof likedCount === "number") likedBadge.textContent = String(likedCount);
+            if (historyBadge && typeof historyCount === "number") historyBadge.textContent = String(historyCount);
+            if (personalBadge && typeof personalCount === "number") personalBadge.textContent = String(personalCount);
+        }
+
+        function displayFavorites() {
+            const favoritesGrid = document.getElementById("favoritesGrid");
+            let favorites = [];
+            try {
+                favorites = JSON.parse(localStorage.getItem("favorites")) || [];
+            } catch (e) { favorites = []; }
+
+            if (!favoritesGrid) return;
+            favoritesGrid.innerHTML = "";
+
+            const matchedCourses = (typeof allCoursesMasterData !== "undefined")
+                ? favorites.map(findCourseById).filter(Boolean)
+                : [];
+
+            updateTabCounts(matchedCourses.length, null);
+
+            if (matchedCourses.length === 0) {
+                favoritesGrid.innerHTML = `
+                    <div class="empty-message">
+                        <i class="far fa-heart" aria-hidden="true" style="font-size: 50px; color: #ef4444; margin-bottom: 15px;"></i>
+                        <h2>No liked courses yet</h2>
+                        <p style="margin-bottom:20px; color: var(--text-muted);">Browse our free courses and tap the ❤️ button to save your favorites here.</p>
+                        <a href="Courses.html" class="hero-pill-btn" style="background: var(--brand); color:#fff;">Browse All Courses</a>
+                    </div>
+                `;
+                return;
+            }
+
+            matchedCourses.forEach(courseData => {
+                const cid = courseData.id || courseData.name;
+                const desc = courseData.desc || courseData.description || "Learn this skill effectively.";
+                const progress = getCourseProgressSummary(courseData);
+                const linkAttrs = (typeof FreeCourseYouTube !== "undefined")
+                    ? FreeCourseYouTube.getCourseLinkAttrs(courseData, "course-player.html")
+                    : `href="${courseData.link}" target="_blank" rel="noopener noreferrer"`;
+                const imgAttrs = (typeof FreeCourseYouTube !== "undefined")
+                    ? FreeCourseYouTube.getCourseImageAttrs(courseData)
+                    : `src="${courseData.img}"`;
+                const ctaLabel = (progress.hasProgress || progress.played) ? "Continue Learning" : "View Course";
+
+                const card = document.createElement("div");
+                card.className = "course-card ml-course-card";
+                card.innerHTML = `
+                    <button class="fav-btn" onclick="removeFavorite(event, '${escapeHtml(cid).replace(/'/g, "\\'")}')" title="Remove from Liked Courses" aria-label="Remove ${escapeHtml(courseData.name)} from Liked Courses">
+                        <i class="fas fa-heart" style="color: #ef4444;"></i>
+                    </button>
+                    <img ${imgAttrs} alt="${escapeHtml(courseData.name)}" loading="lazy">
+                    <h3>${escapeHtml(courseData.name)}</h3>
+                    <p>${escapeHtml(desc)}</p>
+                    ${buildProgressMarkup(progress, false)}
+                    <a ${linkAttrs} class="course-btn"><i class="fas fa-play" style="margin-right:6px;"></i> ${ctaLabel}</a>
+                `;
+                favoritesGrid.appendChild(card);
+            });
+        }
+
+        function displayWatchHistory() {
+            const historyGrid = document.getElementById("watchHistoryGrid");
+            if (!historyGrid) return;
+
+            let rawHistory = [];
+            try {
+                rawHistory = JSON.parse(localStorage.getItem("fch_watch_history")) || [];
+            } catch (e) { rawHistory = []; }
+
+            const dedupMap = new Map();
+            if (Array.isArray(rawHistory)) {
+                rawHistory.forEach(item => {
+                    if (!item || !item.courseId) return;
+                    const existing = dedupMap.get(item.courseId);
+                    const itemTime = new Date(item.lastWatchedAt || 0).getTime() || 0;
+                    const existingTime = existing ? (new Date(existing.lastWatchedAt || 0).getTime() || 0) : -1;
+                    if (!existing || itemTime >= existingTime) {
+                        dedupMap.set(item.courseId, item);
+                    }
+                });
+            }
+
+            const sortedEntries = Array.from(dedupMap.values())
+                .sort((a, b) => (new Date(b.lastWatchedAt || 0).getTime() || 0) - (new Date(a.lastWatchedAt || 0).getTime() || 0))
+                .map(entry => ({ entry, courseData: findCourseById(entry.courseId) }))
+                .filter(pair => Boolean(pair.courseData));
+
+            updateTabCounts(null, sortedEntries.length);
+            historyGrid.innerHTML = "";
+
+            if (sortedEntries.length === 0) {
+                historyGrid.innerHTML = `
+                    <div class="empty-message">
+                        <i class="fas fa-history" aria-hidden="true" style="font-size: 50px; color: var(--brand); margin-bottom: 15px;"></i>
+                        <h2>No watch history yet</h2>
+                        <p style="margin-bottom:20px; color: var(--text-muted);">Start playing any course video and it will appear here with your progress.</p>
+                        <a href="Courses.html" class="hero-pill-btn" style="background: var(--brand); color:#fff;">Explore Courses</a>
+                    </div>
+                `;
+                return;
+            }
+
+            sortedEntries.forEach(({ entry, courseData }) => {
+                const progress = getCourseProgressSummary(courseData);
+                const linkAttrs = (typeof FreeCourseYouTube !== "undefined")
+                    ? FreeCourseYouTube.getCourseLinkAttrs(courseData, "course-player.html")
+                    : `href="${courseData.link}" target="_blank" rel="noopener noreferrer"`;
+                const imgAttrs = (typeof FreeCourseYouTube !== "undefined")
+                    ? FreeCourseYouTube.getCourseImageAttrs(courseData)
+                    : `src="${courseData.img}"`;
+
+                const card = document.createElement("div");
+                card.className = "course-card ml-course-card ml-history-card";
+                card.innerHTML = `
+                    <img ${imgAttrs} alt="${escapeHtml(courseData.name)}" loading="lazy">
+                    <div class="ml-history-meta">
+                        <span class="ml-history-badge"><i class="far fa-clock" aria-hidden="true"></i> Last Watched</span>
+                        <span class="ml-history-time">${escapeHtml(formatLastWatched(entry.lastWatchedAt))}</span>
+                    </div>
+                    <h3>${escapeHtml(courseData.name)}</h3>
+                    ${buildProgressMarkup(progress, true)}
+                    <a ${linkAttrs} class="course-btn"><i class="fas fa-play" style="margin-right:6px;"></i> Continue Watching</a>
+                `;
+                historyGrid.appendChild(card);
+            });
+        }
+
+        function switchMyLearningTab(tabName) {
+            const activeTab = (tabName === "history" || tabName === "personal") ? tabName : "liked";
+            const tabs = [
+                { key: "liked", btn: document.getElementById("tabLikedBtn"), panel: document.getElementById("likedCoursesPanel") },
+                { key: "history", btn: document.getElementById("tabHistoryBtn"), panel: document.getElementById("watchHistoryPanel") },
+                { key: "personal", btn: document.getElementById("tabPersonalBtn"), panel: document.getElementById("personalPlayerPanel") }
+            ];
+
+            tabs.forEach(item => {
+                const isActive = item.key === activeTab;
+                if (item.btn) {
+                    item.btn.classList.toggle("active", isActive);
+                    item.btn.setAttribute("aria-selected", String(isActive));
+                }
+                if (item.panel) {
+                    item.panel.classList.toggle("active", isActive);
+                    item.panel.hidden = !isActive;
+                }
+            });
+        }
+
+        function renderMyLearning() {
+            displayFavorites();
+            displayWatchHistory();
+            if (typeof FreeCoursePersonalPlayer !== "undefined") {
+                FreeCoursePersonalPlayer.initPersonalPlayerSection({
+                    onCountChange: count => updateTabCounts(null, null, count)
+                });
+            }
+        }
+
+        function removeFavorite(event, courseId) {
+            event.preventDefault();
+            let favorites = JSON.parse(localStorage.getItem("favorites")) || [];
+            favorites = favorites.filter(id => id !== courseId);
+            localStorage.setItem("favorites", JSON.stringify(favorites));
+            displayFavorites();
+        }
+
+        document.addEventListener("DOMContentLoaded", () => {
+            const tabLikedBtn = document.getElementById("tabLikedBtn");
+            const tabHistoryBtn = document.getElementById("tabHistoryBtn");
+            const tabPersonalBtn = document.getElementById("tabPersonalBtn");
+            if (tabLikedBtn) tabLikedBtn.addEventListener("click", () => switchMyLearningTab("liked"));
+            if (tabHistoryBtn) tabHistoryBtn.addEventListener("click", () => switchMyLearningTab("history"));
+            if (tabPersonalBtn) tabPersonalBtn.addEventListener("click", () => switchMyLearningTab("personal"));
+
+            const initialTab = new URLSearchParams(window.location.search).get("tab");
+            if (initialTab === "history" || initialTab === "personal") {
+                switchMyLearningTab(initialTab);
+            }
+
+            renderMyLearning();
+            window.addEventListener("storage", renderMyLearning);
+
+            // YouTube-Style Scroll Down Hide / Scroll Up Show
+            let lastScrollY = window.pageYOffset || document.documentElement.scrollTop;
+            const bottomNav = document.getElementById("mobileBottomNav");
+
+            window.addEventListener("scroll", () => {
+                if (window.innerWidth > 1023) return;
+                const currentScrollY = window.pageYOffset || document.documentElement.scrollTop;
+                
+                if (currentScrollY > lastScrollY && currentScrollY > 70) {
+                    bottomNav.classList.add("nav-hidden");
+                } else {
+                    bottomNav.classList.remove("nav-hidden");
+                }
+                lastScrollY = currentScrollY <= 0 ? 0 : currentScrollY;
+            }, { passive: true });
+
+            // Slide-Up Drawer Handlers
+            const menuTrigger = document.getElementById("mobileMenuTrigger");
+            const menuDrawer = document.getElementById("mobileMenuDrawer");
+            const menuOverlay = document.getElementById("mobileMenuOverlay");
+
+            window.openDrawer = function() {
+                menuDrawer.classList.add("active");
+                menuOverlay.classList.add("active");
+                document.body.style.overflow = "hidden";
+            };
+
+            window.closeDrawer = function() {
+                menuDrawer.classList.remove("active");
+                menuOverlay.classList.remove("active");
+                document.body.style.overflow = "";
+            };
+
+            if (menuTrigger) menuTrigger.addEventListener("click", openDrawer);
+            if (menuOverlay) menuOverlay.addEventListener("click", closeDrawer);
+        });
+
+        // Fallback Theme Switcher
+        if (typeof toggleTheme !== 'function') {
+            window.toggleTheme = function() {
+                document.body.classList.toggle("dark-mode");
+                const isDark = document.body.classList.contains("dark-mode");
+                const icons = document.querySelectorAll(".theme-toggle-btn i, .drawer-links button i");
+                icons.forEach(icon => {
+                    icon.className = isDark ? "fas fa-sun" : "fas fa-moon";
+                });
+            };
+        }
+    </script>
+<script src="../js_files/theme.js"></script>
+<script src="../js_files/footer.js"></script>
+<script src="../js_files/analytics.js"></script>
+<script src="../js_files/navigation.js?v=20261225-logo"></script>
+<script src="../js_files/pwa.js?v=20261225-logo"></script>
+<script src="../js_files/all_courses.js"></script>
+<script src="../js_files/youtube-player.js"></script>
+<script src="../js_files/firebase-config.js" type="module"></script>
+<script src="../js_files/site-sync.js?v=20261224-nav" type="module"></script>
+<script src="../js_files/push-config.js"></script>
+<script src="../js_files/push-notifications.js" type="module"></script>
+  <script src="../js_files/announcements.js" type="module"></script>
+  <script src="../js_files/feedback.js" type="module"></script>
+</body>
+</html>

@@ -1,0 +1,318 @@
+/* FreeCourseHub — Universal Professional Footer & Developer Credit */
+.fch-universal-footer {
+    width: 100%;
+    background: #0b1120;
+    color: #cbd5e1;
+    border-top: 1px solid rgba(148, 163, 184, 0.14);
+    padding: 48px 0 30px;
+    margin-top: 48px;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+
+.dark-mode .fch-universal-footer {
+    background: #050a14;
+    border-top-color: rgba(148, 163, 184, 0.18);
+}
+
+.fch-footer-container {
+    width: 90%;
+    max-width: 1200px;
+    margin: 0 auto;
+}
+
+.fch-footer-grid {
+    display: grid;
+    grid-template-columns: 1.45fr 0.9fr 0.95fr 1.15fr;
+    gap: 34px;
+    align-items: start;
+}
+
+.fch-footer-logo {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 20px;
+    font-weight: 800;
+    color: #ffffff;
+    text-decoration: none;
+    letter-spacing: -0.02em;
+    margin-bottom: 12px;
+}
+
+.fch-footer-logo-icon {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    background: linear-gradient(135deg, #4f46e5, #6366f1);
+    color: #ffffff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    box-shadow: 0 4px 12px rgba(79, 70, 229, 0.35);
+}
+
+.fch-footer-desc {
+    margin: 0;
+    font-size: 13.5px;
+    line-height: 1.65;
+    color: #94a3b8;
+    max-width: 300px;
+}
+
+.fch-footer-heading {
+    margin: 0 0 14px;
+    font-size: 13px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: #f8fafc;
+}
+
+.fch-footer-links {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+}
+
+.fch-footer-links a {
+    color: #94a3b8;
+    text-decoration: none;
+    font-size: 13.5px;
+    font-weight: 500;
+    transition: color 0.18s ease, transform 0.18s ease;
+    display: inline-block;
+}
+
+.fch-footer-links a:hover {
+    color: #ffffff;
+    transform: translateX(3px);
+}
+
+.fch-footer-socials {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 9px;
+}
+
+.fch-soc-pill {
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(148, 163, 184, 0.16);
+    color: #e2e8f0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 15px;
+    text-decoration: none;
+    transition: transform 0.18s ease, background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+}
+
+.fch-soc-pill:hover {
+    transform: translateY(-2px);
+    color: #ffffff;
+}
+
+.fch-soc-pill.yt:hover { background: #dc2626; border-color: #dc2626; }
+.fch-soc-pill.gh:hover { background: #334155; border-color: #64748b; }
+.fch-soc-pill.ig:hover { background: #db2777; border-color: #db2777; }
+.fch-soc-pill.wa:hover { background: #16a34a; border-color: #16a34a; }
+.fch-soc-pill.fb:hover { background: #2563eb; border-color: #2563eb; }
+.fch-soc-pill.li:hover { background: #0284c7; border-color: #0284c7; }
+
+.fch-footer-divider {
+    height: 1px;
+    background: linear-gradient(90deg, transparent 0%, rgba(148, 163, 184, 0.22) 20%, rgba(148, 163, 184, 0.22) 80%, transparent 100%);
+    margin: 30px 0 22px;
+}
+
+.fch-footer-legal {
+    text-align: center;
+}
+
+.fch-footer-copy {
+    margin: 0 0 5px;
+    font-size: 13px;
+    font-weight: 600;
+    color: #e2e8f0;
+}
+
+.fch-footer-disclaimer {
+    margin: 0 0 10px;
+    font-size: 12px;
+    line-height: 1.5;
+    color: #94a3b8;
+}
+
+.fch-footer-legal-links {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 12.5px;
+    color: #64748b;
+}
+
+.fch-footer-legal-links a {
+    color: #cbd5e1;
+    text-decoration: none;
+    font-weight: 600;
+}
+
+.fch-footer-legal-links a:hover {
+    color: #818cf8;
+    text-decoration: underline;
+}
+
+.fch-dev-credit {
+    margin-top: 22px;
+    padding-top: 20px;
+    border-top: 1px dashed rgba(148, 163, 184, 0.18);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 10px;
+}
+
+.fch-dev-intro {
+    margin: 0;
+    font-size: 12px;
+    font-weight: 500;
+    color: #94a3b8;
+    letter-spacing: 0.02em;
+}
+
+.fch-dev-heart {
+    display: inline-block;
+    color: #ef4444;
+}
+
+.fch-dev-brand-link {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 16px;
+    border-radius: 12px;
+    background: transparent;
+    border: 1px solid transparent;
+    text-decoration: none;
+    transition: transform 0.2s ease, opacity 0.2s ease;
+}
+
+.fch-dev-brand-link:hover {
+    transform: translateY(-2px);
+    opacity: 0.94;
+}
+
+.fch-dev-logo-img {
+    display: block;
+    width: auto;
+    height: auto;
+    max-width: 140px;
+    max-height: 112px;
+    object-fit: contain;
+    border-radius: 10px;
+}
+
+.fch-dev-brand-text-center {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    line-height: 1.2;
+}
+
+.fch-dev-name {
+    font-size: 14px;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    color: #ffffff;
+}
+
+.fch-dev-sub {
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 0.18em;
+    color: #818cf8;
+    margin-top: 2px;
+}
+
+.fch-dev-tagline {
+    font-size: 11.5px;
+    font-style: italic;
+    color: #94a3b8;
+}
+
+.fch-dev-url {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    color: #818cf8;
+    text-decoration: none;
+    transition: color 0.16s ease;
+}
+
+.fch-dev-url:hover {
+    color: #c7d2fe;
+    text-decoration: underline;
+}
+
+@media (max-width: 900px) {
+    .fch-footer-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 28px;
+    }
+}
+
+@media (max-width: 600px) {
+    .fch-universal-footer {
+        padding: 36px 0 84px;
+    }
+
+    .fch-footer-container {
+        width: 92%;
+    }
+
+    .fch-footer-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 22px 16px;
+        text-align: center;
+    }
+
+    .fch-footer-brand {
+        grid-column: 1 / -1;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+    }
+
+    .fch-footer-desc {
+        max-width: 100%;
+    }
+
+    .fch-footer-social-col {
+        grid-column: 1 / -1;
+    }
+
+    .fch-footer-socials {
+        justify-content: center;
+    }
+
+    .fch-dev-brand-link {
+        width: 100%;
+        max-width: 310px;
+        padding: 8px 12px;
+    }
+
+    .fch-dev-logo-img {
+        max-width: 118px;
+        max-height: 94px;
+    }
+}

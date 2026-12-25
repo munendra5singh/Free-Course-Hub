@@ -1,0 +1,213 @@
+/* FreeCourseHub Admin — Feedback Management Section */
+#admTab-feedback .adm-fb-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+  margin-bottom: 20px;
+}
+
+#admTab-feedback .adm-kpi-card {
+  min-width: 0;
+  padding: 16px;
+  border-radius: 14px;
+  border: 1px solid var(--adm-border);
+  background: var(--adm-surface);
+  box-shadow: var(--adm-shadow-sm);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+#admTab-feedback .adm-fb-toolbar {
+  display: grid;
+  grid-template-columns: minmax(200px, 1.5fr) repeat(3, minmax(130px, 1fr));
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+#admTab-feedback .adm-fb-toolbar .adm-input,
+#admTab-feedback .adm-fb-toolbar .adm-select {
+  height: 42px;
+  min-height: 42px;
+  border-radius: 10px;
+  border: 1px solid var(--adm-border);
+  background: var(--adm-surface-alt);
+  font-size: 13.5px;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+#admTab-feedback .adm-fb-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+}
+
+#admTab-feedback .adm-fb-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13.5px;
+}
+
+#admTab-feedback .adm-fb-table th {
+  text-align: left;
+  padding: 11px 12px;
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--adm-text-muted);
+  border-bottom: 1px solid var(--adm-border);
+  white-space: nowrap;
+}
+
+#admTab-feedback .adm-fb-table td {
+  padding: 12px;
+  border-bottom: 1px solid var(--adm-border);
+  vertical-align: middle;
+  color: var(--adm-text);
+}
+
+#admTab-feedback .adm-fb-table tr.is-unread td {
+  background: rgba(79, 70, 229, 0.035);
+}
+
+#admTab-feedback .adm-fb-msg-preview {
+  max-width: 240px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--adm-text-sec);
+}
+
+#admTab-feedback .adm-fb-url {
+  max-width: 180px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  display: inline-block;
+  color: var(--adm-brand);
+  text-decoration: none;
+  font-size: 12.5px;
+}
+
+#admTab-feedback .adm-fb-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+#admTab-feedback .adm-fb-stars-txt {
+  color: #f59e0b;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+#admTab-feedback .adm-fb-empty {
+  text-align: center;
+  padding: 32px 16px;
+  color: var(--adm-text-muted);
+  background: var(--adm-surface-alt);
+  border: 1px dashed var(--adm-border);
+  border-radius: 12px;
+  font-size: 13.5px;
+}
+
+@media (max-width: 1024px) {
+  #admTab-feedback .adm-fb-kpi-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  #admTab-feedback .adm-fb-toolbar {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 768px) {
+  #admTab-feedback .adm-fb-kpi-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+
+  #admTab-feedback .adm-kpi-card {
+    padding: 12px;
+    gap: 10px;
+    border-radius: 12px;
+  }
+
+  #admTab-feedback .adm-kpi-icon {
+    width: 36px;
+    height: 36px;
+    font-size: 15px;
+    flex-shrink: 0;
+  }
+
+  #admTab-feedback .adm-kpi-meta span {
+    font-size: 11.5px;
+  }
+
+  #admTab-feedback .adm-kpi-meta strong {
+    font-size: 18px;
+  }
+
+  #admTab-feedback .adm-card {
+    padding: 14px;
+    border-radius: 14px;
+  }
+
+  #admTab-feedback .adm-fb-toolbar {
+    grid-template-columns: 1fr;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+
+  #admTab-feedback .adm-fb-table thead {
+    display: none;
+  }
+
+  #admTab-feedback .adm-fb-table,
+  #admTab-feedback .adm-fb-table tbody,
+  #admTab-feedback .adm-fb-table tr,
+  #admTab-feedback .adm-fb-table td {
+    display: block;
+    width: 100%;
+    box-sizing: border-box;
+  }
+
+  #admTab-feedback .adm-fb-table tr {
+    background: var(--adm-surface-alt);
+    border: 1px solid var(--adm-border);
+    border-radius: 12px;
+    padding: 12px;
+    margin-bottom: 12px;
+  }
+
+  #admTab-feedback .adm-fb-table td {
+    border: none;
+    padding: 5px 0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    text-align: right;
+  }
+
+  #admTab-feedback .adm-fb-table td::before {
+    content: attr(data-label);
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--adm-text-muted);
+    text-align: left;
+    flex-shrink: 0;
+  }
+
+  #admTab-feedback .adm-fb-msg-preview,
+  #admTab-feedback .adm-fb-url {
+    max-width: 175px;
+  }
+
+  #admTab-feedback .adm-fb-actions {
+    width: 100%;
+    justify-content: flex-end;
+  }
+}

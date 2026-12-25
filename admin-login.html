@@ -1,0 +1,854 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <title>Admin Login | FreeCourseHub</title>
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="theme-color" content="#2563eb" />
+  <link rel="icon" type="image/png" sizes="32x32" href="favicon.png?v=20261225" />
+  <link rel="apple-touch-icon" sizes="180x180" href="image/icons/apple-touch-icon.png?v=20261225" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <style>
+    :root {
+      --bg-page: #f1f5f9;
+      --bg-card: #ffffff;
+      --bg-input: #f8fafc;
+      --bg-subtle: #f1f5f9;
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+      --border: #e2e8f0;
+      --border-focus: #4f46e5;
+      --brand: #4f46e5;
+      --brand-hover: #4338ca;
+      --brand-soft: rgba(79, 70, 229, 0.1);
+      --danger-bg: #fef2f2;
+      --danger-border: #fecaca;
+      --danger-text: #b91c1c;
+      --success-bg: #f0fdf4;
+      --success-border: #bbf7d0;
+      --success-text: #15803d;
+      --shadow-lg: 0 20px 45px -12px rgba(15, 23, 42, 0.14), 0 4px 16px -4px rgba(15, 23, 42, 0.06);
+    }
+
+    body.dark-mode {
+      --bg-page: #020617;
+      --bg-card: #0f172a;
+      --bg-input: #1e293b;
+      --bg-subtle: #1e293b;
+      --text-primary: #f8fafc;
+      --text-secondary: #cbd5e1;
+      --text-muted: #94a3b8;
+      --border: #334155;
+      --border-focus: #6366f1;
+      --brand: #6366f1;
+      --brand-hover: #4f46e5;
+      --brand-soft: rgba(99, 102, 241, 0.18);
+      --danger-bg: rgba(127, 29, 29, 0.3);
+      --danger-border: rgba(248, 113, 113, 0.4);
+      --danger-text: #fca5a5;
+      --success-bg: rgba(20, 83, 45, 0.3);
+      --success-border: rgba(74, 222, 128, 0.4);
+      --success-text: #86efac;
+      --shadow-lg: 0 24px 50px -12px rgba(0, 0, 0, 0.6);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background: var(--bg-page);
+      background-image:
+        radial-gradient(at 15% 15%, rgba(79, 70, 229, 0.12) 0px, transparent 50%),
+        radial-gradient(at 85% 85%, rgba(37, 99, 235, 0.1) 0px, transparent 50%);
+      color: var(--text-primary);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px 16px;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    .theme-btn {
+      position: fixed;
+      top: 18px;
+      right: 18px;
+      width: 40px;
+      height: 40px;
+      border-radius: 9999px;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text-secondary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-size: 15px;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08);
+      transition: all 0.2s ease;
+      z-index: 20;
+    }
+
+    .theme-btn:hover {
+      color: var(--brand);
+      border-color: var(--brand);
+      transform: translateY(-1px);
+    }
+
+    .login-shell {
+      width: 100%;
+      max-width: 430px;
+    }
+
+    .login-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 34px 30px 28px;
+      box-shadow: var(--shadow-lg);
+      transition: background-color 0.25s ease, border-color 0.25s ease;
+    }
+
+    .brand-header {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      margin-bottom: 24px;
+    }
+
+    .brand-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 12px;
+      border-radius: 9999px;
+      background: var(--brand-soft);
+      color: var(--brand);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      margin-bottom: 14px;
+    }
+
+    .brand-logo-wrap {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .brand-logo {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      object-fit: contain;
+    }
+
+    .brand-title {
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+    }
+
+    .brand-subtitle {
+      font-size: 13.5px;
+      color: var(--text-muted);
+      line-height: 1.5;
+      max-width: 320px;
+    }
+
+    .status-banner {
+      display: none;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      font-size: 13.5px;
+      line-height: 1.45;
+      margin-bottom: 18px;
+      border: 1px solid transparent;
+    }
+
+    .status-banner.visible {
+      display: flex;
+    }
+
+    .status-banner.error {
+      background: var(--danger-bg);
+      border-color: var(--danger-border);
+      color: var(--danger-text);
+    }
+
+    .status-banner.success {
+      background: var(--success-bg);
+      border-color: var(--success-border);
+      color: var(--success-text);
+    }
+
+    .status-banner i {
+      margin-top: 2px;
+      flex-shrink: 0;
+    }
+
+    .form-group {
+      margin-bottom: 16px;
+    }
+
+    .form-label-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 7px;
+    }
+
+    .form-label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .input-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .input-icon {
+      position: absolute;
+      left: 14px;
+      color: var(--text-muted);
+      font-size: 14px;
+      pointer-events: none;
+    }
+
+    .form-input {
+      width: 100%;
+      height: 46px;
+      padding: 0 42px 0 40px;
+      border-radius: 12px;
+      border: 1.5px solid var(--border);
+      background: var(--bg-input);
+      color: var(--text-primary);
+      font-size: 14.5px;
+      outline: none;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+    }
+
+    .form-input::placeholder {
+      color: var(--text-muted);
+      opacity: 0.8;
+    }
+
+    .form-input:focus {
+      border-color: var(--border-focus);
+      box-shadow: 0 0 0 3px var(--brand-soft);
+      background: var(--bg-card);
+    }
+
+    .password-toggle {
+      position: absolute;
+      right: 8px;
+      width: 34px;
+      height: 34px;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      border-radius: 8px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      transition: color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .password-toggle:hover {
+      color: var(--text-primary);
+      background: var(--bg-subtle);
+    }
+
+    .text-link-btn {
+      background: none;
+      border: none;
+      color: var(--brand);
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 0;
+      transition: opacity 0.15s ease;
+    }
+
+    .text-link-btn:hover {
+      text-decoration: underline;
+    }
+
+    .submit-btn {
+      width: 100%;
+      height: 46px;
+      margin-top: 6px;
+      border: none;
+      border-radius: 12px;
+      background: var(--brand);
+      color: #ffffff;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      transition: background-color 0.2s ease, transform 0.15s ease, opacity 0.2s ease;
+    }
+
+    .submit-btn:hover:not(:disabled) {
+      background: var(--brand-hover);
+      transform: translateY(-1px);
+    }
+
+    .submit-btn:disabled {
+      opacity: 0.72;
+      cursor: not-allowed;
+    }
+
+    .secondary-btn {
+      width: 100%;
+      height: 42px;
+      margin-top: 10px;
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: all 0.2s ease;
+    }
+
+    .secondary-btn:hover:not(:disabled) {
+      border-color: var(--text-muted);
+      color: var(--text-primary);
+      background: var(--bg-subtle);
+    }
+
+    .spinner {
+      width: 16px;
+      height: 16px;
+      border: 2.2px solid rgba(255, 255, 255, 0.35);
+      border-top-color: #ffffff;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+      display: none;
+    }
+
+    .submit-btn.loading .spinner {
+      display: inline-block;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .session-card {
+      display: none;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 16px;
+      text-align: center;
+    }
+
+    .session-card.visible {
+      display: block;
+    }
+
+    .session-email {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--text-primary);
+      word-break: break-all;
+      margin: 6px 0 12px;
+    }
+
+    .card-footer {
+      margin-top: 22px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 12.5px;
+      color: var(--text-muted);
+    }
+
+    .security-note {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    @media (max-width: 480px) {
+      body {
+        padding: 16px 12px;
+      }
+
+      .login-card {
+        padding: 26px 20px 22px;
+        border-radius: 16px;
+      }
+
+      .brand-title {
+        font-size: 20px;
+      }
+
+      .card-footer {
+        flex-direction: column;
+        text-align: center;
+      }
+    }
+  </style>
+</head>
+<body>
+  <button type="button" class="theme-btn" id="themeToggleBtn" aria-label="Toggle color theme">
+    <i class="fas fa-moon"></i>
+  </button>
+
+  <main class="login-shell">
+    <section class="login-card" aria-labelledby="adminLoginHeading">
+      <div class="brand-header">
+        <span class="brand-badge">
+          <i class="fas fa-shield-alt"></i> Admin Portal
+        </span>
+        <div class="brand-logo-wrap">
+          <img src="favicon.png" alt="FreeCourseHub Logo" class="brand-logo" />
+          <h1 class="brand-title" id="adminLoginHeading">FreeCourseHub</h1>
+        </div>
+        <p class="brand-subtitle" id="authSubtitle">
+          Sign in with your authorized Firebase Administrator credentials to access the Admin Panel.
+        </p>
+      </div>
+
+      <!-- Error / Success Feedback -->
+      <div class="status-banner" id="authStatusBanner" role="alert" aria-live="polite">
+        <i class="fas fa-circle-info" id="authStatusIcon"></i>
+        <span id="authStatusText"></span>
+      </div>
+
+      <!-- Existing Authenticated Session Notice -->
+      <div class="session-card" id="activeSessionBox">
+        <div style="font-size: 12.5px; color: var(--text-muted);">Currently signed in as</div>
+        <div class="session-email" id="activeSessionEmail"></div>
+        <button type="button" class="submit-btn" id="continueAdminBtn">
+          <i class="fas fa-sliders-h"></i>
+          <span>Open Admin Panel</span>
+        </button>
+        <button type="button" class="secondary-btn" id="sessionSignOutBtn">
+          <i class="fas fa-sign-out-alt"></i>
+          <span>Sign Out &amp; Switch Account</span>
+        </button>
+      </div>
+
+      <!-- Login Form -->
+      <form id="adminLoginForm" novalidate>
+        <div class="form-group">
+          <label class="form-label" for="adminEmail">Administrator Email</label>
+          <div class="input-wrap">
+            <i class="fas fa-envelope input-icon"></i>
+            <input
+              type="email"
+              id="adminEmail"
+              class="form-input"
+              placeholder="admin@freecoursehub.xyz"
+              autocomplete="email"
+              required
+            />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <div class="form-label-row">
+            <label class="form-label" for="adminPassword">Password</label>
+            <button type="button" class="text-link-btn" id="forgotPasswordBtn">Forgot Password?</button>
+          </div>
+          <div class="input-wrap">
+            <i class="fas fa-lock input-icon"></i>
+            <input
+              type="password"
+              id="adminPassword"
+              class="form-input"
+              placeholder="Enter your password"
+              autocomplete="current-password"
+              required
+            />
+            <button
+              type="button"
+              class="password-toggle"
+              id="togglePasswordBtn"
+              aria-label="Show password"
+              aria-pressed="false"
+            >
+              <i class="fas fa-eye" id="togglePasswordIcon"></i>
+            </button>
+          </div>
+        </div>
+
+        <div class="form-group" style="display:flex; align-items:center; justify-content:space-between; margin-bottom:14px;">
+          <label style="display:inline-flex; align-items:center; gap:8px; font-size:13px; color:var(--text-secondary); cursor:pointer; user-select:none;">
+            <input type="checkbox" id="rememberSession" checked style="width:15px; height:15px; accent-color:var(--brand); cursor:pointer;" />
+            <span>Keep me signed in</span>
+          </label>
+        </div>
+
+        <button type="submit" class="submit-btn" id="loginSubmitBtn">
+          <span class="spinner" aria-hidden="true"></span>
+          <i class="fas fa-right-to-bracket" id="loginBtnIcon"></i>
+          <span id="loginBtnText">Sign In to Admin Panel</span>
+        </button>
+      </form>
+
+      <!-- Forgot Password Form -->
+      <form id="forgotPasswordForm" class="hidden" novalidate>
+        <div class="form-group">
+          <label class="form-label" for="resetEmail">Administrator Email</label>
+          <div class="input-wrap">
+            <i class="fas fa-envelope input-icon"></i>
+            <input
+              type="email"
+              id="resetEmail"
+              class="form-input"
+              placeholder="Enter your registered admin email"
+              autocomplete="email"
+              required
+            />
+          </div>
+        </div>
+
+        <button type="submit" class="submit-btn" id="resetSubmitBtn">
+          <span class="spinner" aria-hidden="true"></span>
+          <i class="fas fa-paper-plane" id="resetBtnIcon"></i>
+          <span id="resetBtnText">Send Password Reset Link</span>
+        </button>
+
+        <button type="button" class="secondary-btn" id="backToLoginBtn">
+          <i class="fas fa-arrow-left"></i>
+          <span>Back to Sign In</span>
+        </button>
+      </form>
+
+      <div class="card-footer">
+        <span class="security-note">
+          <i class="fas fa-lock"></i> Secured by Firebase Auth
+        </span>
+        <span>Authorized Admins Only</span>
+      </div>
+    </section>
+  </main>
+
+  <script type="module">
+    import { auth } from "./js_files/firebase-config.js";
+    import {
+      signInWithEmailAndPassword,
+      signOut,
+      onAuthStateChanged,
+      sendPasswordResetEmail,
+      setPersistence,
+      browserLocalPersistence,
+      browserSessionPersistence
+    } from "https://www.gstatic.com/firebasejs/9.22.0/firebase-auth.js";
+    import { verifyAdminAccess } from "./js_files/community.js";
+
+    const ADMIN_PANEL_URL = "admin-dashboard.html";
+
+    const themeToggleBtn = document.getElementById("themeToggleBtn");
+    const authSubtitle = document.getElementById("authSubtitle");
+    const statusBanner = document.getElementById("authStatusBanner");
+    const statusIcon = document.getElementById("authStatusIcon");
+    const statusText = document.getElementById("authStatusText");
+
+    const activeSessionBox = document.getElementById("activeSessionBox");
+    const activeSessionEmail = document.getElementById("activeSessionEmail");
+    const continueAdminBtn = document.getElementById("continueAdminBtn");
+    const sessionSignOutBtn = document.getElementById("sessionSignOutBtn");
+
+    const loginForm = document.getElementById("adminLoginForm");
+    const emailInput = document.getElementById("adminEmail");
+    const passwordInput = document.getElementById("adminPassword");
+    const togglePasswordBtn = document.getElementById("togglePasswordBtn");
+    const togglePasswordIcon = document.getElementById("togglePasswordIcon");
+    const loginSubmitBtn = document.getElementById("loginSubmitBtn");
+    const loginBtnIcon = document.getElementById("loginBtnIcon");
+    const loginBtnText = document.getElementById("loginBtnText");
+
+    const forgotPasswordBtn = document.getElementById("forgotPasswordBtn");
+    const forgotPasswordForm = document.getElementById("forgotPasswordForm");
+    const resetEmailInput = document.getElementById("resetEmail");
+    const resetSubmitBtn = document.getElementById("resetSubmitBtn");
+    const resetBtnIcon = document.getElementById("resetBtnIcon");
+    const resetBtnText = document.getElementById("resetBtnText");
+    const backToLoginBtn = document.getElementById("backToLoginBtn");
+
+    let isAuthenticating = false;
+
+    // Sync theme with main website preference
+    function applyTheme(isDark) {
+      document.body.classList.toggle("dark-mode", isDark);
+      const icon = themeToggleBtn.querySelector("i");
+      if (icon) icon.className = isDark ? "fas fa-sun" : "fas fa-moon";
+    }
+
+    try {
+      applyTheme(localStorage.getItem("siteTheme") === "dark");
+    } catch (e) {
+      applyTheme(false);
+    }
+
+    themeToggleBtn.addEventListener("click", () => {
+      const nextDark = !document.body.classList.contains("dark-mode");
+      applyTheme(nextDark);
+      try {
+        localStorage.setItem("siteTheme", nextDark ? "dark" : "light");
+      } catch (e) {}
+    });
+
+    function showStatus(type, message) {
+      statusBanner.className = "status-banner visible " + type;
+      statusIcon.className = type === "success"
+        ? "fas fa-circle-check"
+        : "fas fa-circle-exclamation";
+      statusText.textContent = message;
+    }
+
+    function clearStatus() {
+      statusBanner.className = "status-banner";
+      statusText.textContent = "";
+    }
+
+    function setButtonLoading(button, iconEl, textEl, isLoading, loadingLabel, defaultLabel) {
+      button.disabled = isLoading;
+      button.classList.toggle("loading", isLoading);
+      if (iconEl) iconEl.style.display = isLoading ? "none" : "inline-block";
+      if (textEl) textEl.textContent = isLoading ? loadingLabel : defaultLabel;
+    }
+
+    function mapFirebaseAuthError(err, fallback) {
+      const code = err && err.code ? err.code : "";
+      switch (code) {
+        case "auth/invalid-credential":
+        case "auth/wrong-password":
+        case "auth/user-not-found":
+          return "Invalid administrator email or password.";
+        case "auth/invalid-email":
+          return "Please enter a valid email address.";
+        case "auth/user-disabled":
+          return "This administrator account has been disabled.";
+        case "auth/too-many-requests":
+          return "Too many failed attempts. Please wait a few minutes and try again.";
+        case "auth/network-request-failed":
+          return "Network error while contacting Firebase Authentication. Check your connection.";
+        case "auth/operation-not-allowed":
+          return "Email/Password sign-in is not enabled in Firebase Authentication.";
+        default:
+          return fallback || "Authentication failed. Please verify your credentials.";
+      }
+    }
+
+    // Show / Hide Password toggle
+    togglePasswordBtn.addEventListener("click", () => {
+      const isHidden = passwordInput.type === "password";
+      passwordInput.type = isHidden ? "text" : "password";
+      togglePasswordBtn.setAttribute("aria-pressed", String(isHidden));
+      togglePasswordBtn.setAttribute("aria-label", isHidden ? "Hide password" : "Show password");
+      togglePasswordIcon.className = isHidden ? "fas fa-eye-slash" : "fas fa-eye";
+    });
+
+    // Switch between Sign In and Forgot Password views
+    forgotPasswordBtn.addEventListener("click", () => {
+      clearStatus();
+      if (emailInput.value.trim()) {
+        resetEmailInput.value = emailInput.value.trim();
+      }
+      loginForm.classList.add("hidden");
+      activeSessionBox.classList.remove("visible");
+      forgotPasswordForm.classList.remove("hidden");
+      authSubtitle.textContent = "Enter your administrator email address and we will send you a password reset link.";
+      resetEmailInput.focus();
+    });
+
+    backToLoginBtn.addEventListener("click", () => {
+      clearStatus();
+      forgotPasswordForm.classList.add("hidden");
+      loginForm.classList.remove("hidden");
+      authSubtitle.textContent = "Sign in with your authorized Firebase Administrator credentials to access the Admin Panel.";
+      emailInput.focus();
+    });
+
+    // Handle Admin Login
+    loginForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      clearStatus();
+
+      const email = emailInput.value.trim();
+      const password = passwordInput.value;
+
+      if (!email) {
+        showStatus("error", "Please enter your administrator email address.");
+        emailInput.focus();
+        return;
+      }
+      if (!password) {
+        showStatus("error", "Please enter your password.");
+        passwordInput.focus();
+        return;
+      }
+
+      isAuthenticating = true;
+      setButtonLoading(
+        loginSubmitBtn,
+        loginBtnIcon,
+        loginBtnText,
+        true,
+        "Authenticating...",
+        "Sign In to Admin Panel"
+      );
+
+      try {
+        const rememberEl = document.getElementById("rememberSession");
+        const persistence = (rememberEl && !rememberEl.checked)
+          ? browserSessionPersistence
+          : browserLocalPersistence;
+        await setPersistence(auth, persistence);
+
+        const credential = await signInWithEmailAndPassword(auth, email, password);
+        const access = await verifyAdminAccess(credential.user);
+
+        if (!access.authorized) {
+          await signOut(auth);
+          showStatus("error", access.reason || "Access denied. Administrator privileges required.");
+          return;
+        }
+
+        showStatus("success", "Authentication successful! Redirecting to the Admin Panel...");
+        setTimeout(() => {
+          window.location.href = ADMIN_PANEL_URL;
+        }, 700);
+      } catch (err) {
+        showStatus("error", mapFirebaseAuthError(err));
+      } finally {
+        isAuthenticating = false;
+        setButtonLoading(
+          loginSubmitBtn,
+          loginBtnIcon,
+          loginBtnText,
+          false,
+          "Authenticating...",
+          "Sign In to Admin Panel"
+        );
+      }
+    });
+
+    // Handle Forgot Password
+    forgotPasswordForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      clearStatus();
+
+      const email = resetEmailInput.value.trim();
+      if (!email) {
+        showStatus("error", "Please enter your administrator email address.");
+        resetEmailInput.focus();
+        return;
+      }
+
+      setButtonLoading(
+        resetSubmitBtn,
+        resetBtnIcon,
+        resetBtnText,
+        true,
+        "Sending Reset Link...",
+        "Send Password Reset Link"
+      );
+
+      try {
+        await sendPasswordResetEmail(auth, email);
+        showStatus(
+          "success",
+          "Password reset link sent to " + email + ". Please check your inbox and spam folder."
+        );
+      } catch (err) {
+        showStatus(
+          "error",
+          mapFirebaseAuthError(err, "Unable to send password reset email. Please verify the email address.")
+        );
+      } finally {
+        setButtonLoading(
+          resetSubmitBtn,
+          resetBtnIcon,
+          resetBtnText,
+          false,
+          "Sending Reset Link...",
+          "Send Password Reset Link"
+        );
+      }
+    });
+
+    // Existing session handling
+    continueAdminBtn.addEventListener("click", () => {
+      window.location.href = ADMIN_PANEL_URL;
+    });
+
+    sessionSignOutBtn.addEventListener("click", async () => {
+      clearStatus();
+      await signOut(auth);
+      activeSessionBox.classList.remove("visible");
+      loginForm.classList.remove("hidden");
+      showStatus("success", "Signed out successfully. You can sign in with another account.");
+    });
+
+    onAuthStateChanged(auth, async (user) => {
+      if (isAuthenticating) return;
+
+      if (!user) {
+        activeSessionBox.classList.remove("visible");
+        if (forgotPasswordForm.classList.contains("hidden")) {
+          loginForm.classList.remove("hidden");
+        }
+        return;
+      }
+
+      const access = await verifyAdminAccess(user);
+      if (!access.authorized) {
+        await signOut(auth);
+        activeSessionBox.classList.remove("visible");
+        loginForm.classList.remove("hidden");
+        showStatus("error", access.reason || "Access denied. Only authorized admin accounts can access the Admin Panel.");
+        return;
+      }
+
+      activeSessionEmail.textContent = user.email || "Authorized Administrator";
+      activeSessionBox.classList.add("visible");
+      loginForm.classList.add("hidden");
+      forgotPasswordForm.classList.add("hidden");
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,178 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <title>Notifications | FreeCourseHub</title>
+  <meta name="description" content="View all published course notifications and manage your FreeCourseHub push notification preferences." />
+  <link rel="icon" type="image/png" sizes="32x32" href="../favicon.png?v=20261225" />
+  <link rel="apple-touch-icon" sizes="180x180" href="../image/icons/apple-touch-icon.png?v=20261225"/>
+  <link rel="stylesheet" href="../css_files/style.css?v=20261224" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <link rel="manifest" href="../manifest.webmanifest"/>
+  <meta name="apple-mobile-web-app-capable" content="yes"/>
+  <meta name="apple-mobile-web-app-status-bar-style" content="default"/>
+  <meta name="apple-mobile-web-app-title" content="FreeCourseHub"/>
+  <link rel="stylesheet" href="../css_files/pwa.css?v=20261225-logo"/>
+  <link rel="stylesheet" href="../css_files/announcements.css"/>
+  <link rel="stylesheet" href="../css_files/feedback.css"/>
+</head>
+<body class="favorites-page notifications-page">
+  <header>
+    <nav class="navbar">
+      <a class="logo" href="../index.html">
+        <i class="fas fa-graduation-cap"></i> FreeCourseHub
+      </a>
+      <ul class="nav-links"></ul>
+      <div class="nav-right-group">
+        <button class="theme-toggle-btn" onclick="toggleTheme()" title="Toggle Theme" aria-label="Toggle Theme">
+          <i class="fas fa-moon"></i>
+        </button>
+        <a class="nav-btn" href="../sections/Courses.html">Explore</a>
+      </div>
+    </nav>
+  </header>
+
+  <main class="fch-notif-page-wrap">
+    <section class="fch-notif-page-head">
+      <div>
+        <h1><i class="fas fa-bell"></i> Notifications</h1>
+        <p>Stay up to date with newly published free courses and updates.</p>
+      </div>
+      <div class="fch-notif-page-actions">
+        <button type="button" class="fch-push-btn-pri" id="notifPagePushBtn">
+          <i class="fas fa-bell"></i> <span>Enable Push Notifications</span>
+        </button>
+        <button type="button" class="fch-push-btn-sec" id="notifPageMarkAllBtn">
+          <i class="fas fa-check-double"></i> <span>Mark All Read</span>
+        </button>
+      </div>
+    </section>
+
+    <div class="fch-ios-banner" id="notifIosBanner" style="display:none;">
+      <i class="fas fa-mobile-alt"></i>
+      <span>On iPhone / iPad (iOS 16.4+), tap <strong>Share → Add to Home Screen</strong> and open FreeCourseHub from your Home Screen to enable browser push notifications.</span>
+    </div>
+
+    <p class="fch-notif-status-msg" id="notifPageStatus" style="display:none;"></p>
+
+    <section class="fch-notif-page-list" id="notifPageList" aria-label="All Notifications"></section>
+  </main>
+
+  <script src="../js_files/all_courses.js"></script>
+  <script src="../js_files/youtube-player.js"></script>
+  <script src="../js_files/theme.js"></script>
+  <script src="../js_files/footer.js"></script>
+  <script src="../js_files/analytics.js"></script>
+<script src="../js_files/navigation.js?v=20261225-logo"></script>
+<script src="../js_files/pwa.js?v=20261225-logo"></script>
+  <script src="../js_files/firebase-config.js" type="module"></script>
+  <script src="../js_files/site-sync.js?v=20261224-nav" type="module"></script>
+  <script src="../js_files/push-config.js"></script>
+  <script src="../js_files/push-notifications.js" type="module"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      const listEl = document.getElementById("notifPageList");
+      const pushBtn = document.getElementById("notifPagePushBtn");
+      const markAllBtn = document.getElementById("notifPageMarkAllBtn");
+      const statusEl = document.getElementById("notifPageStatus");
+      const iosBanner = document.getElementById("notifIosBanner");
+
+      const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
+      if (isIOS && iosBanner) iosBanner.style.display = "flex";
+
+      function syncPushBtn() {
+        if (!pushBtn) return;
+        const active = "Notification" in window && Notification.permission === "granted" && Boolean(localStorage.getItem("fch_fcm_token"));
+        pushBtn.innerHTML = active
+          ? '<i class="fas fa-bell-slash"></i> <span>Disable Push Notifications</span>'
+          : '<i class="fas fa-bell"></i> <span>Enable Push Notifications</span>';
+        pushBtn.className = active ? "fch-push-btn-sec" : "fch-push-btn-pri";
+      }
+
+      function renderPageNotifications() {
+        if (!listEl || !window.FCHPush) return;
+        syncPushBtn();
+        const items = window.FCHPush.getVisibleNotifications();
+        if (items.length === 0) {
+          listEl.innerHTML = '<div class="fch-notif-page-empty"><i class="fas fa-bell-slash"></i><h3>No notifications yet</h3><p>When new courses are published, they will appear here.</p></div>';
+          return;
+        }
+
+        listEl.innerHTML = items.map((n) => {
+          const href = window.FCHPush.resolveCourseTargetUrl(n.targetUrl);
+          const dateStr = n.createdAtIso ? new Date(n.createdAtIso).toLocaleString() : "";
+          return `
+            <article class="fch-notif-page-card ${n.isRead ? "is-read" : "is-unread"}">
+              <img src="${n.thumbnail || "../preview.png"}" alt="" class="fch-notif-page-thumb" />
+              <div class="fch-notif-page-body">
+                <div class="fch-notif-page-top">
+                  <h3></h3>
+                  ${n.isRead ? '<span class="fch-pill-read">Read</span>' : '<span class="fch-pill-unread">New</span>'}
+                </div>
+                <p></p>
+                <div class="fch-notif-page-foot">
+                  <span>${dateStr}</span>
+                  <div class="fch-notif-page-btns">
+                    <a href="${href}" class="fch-push-btn-pri fch-btn-xs" data-view-notif="${n.id}">View Course</a>
+                    ${n.isRead ? "" : `<button type="button" class="fch-push-btn-sec fch-btn-xs" data-read-notif="${n.id}">Mark Read</button>`}
+                    <button type="button" class="fch-push-btn-sec fch-btn-xs" data-del-notif="${n.id}" aria-label="Delete notification"><i class="fas fa-trash"></i></button>
+                  </div>
+                </div>
+              </div>
+            </article>
+          `;
+        }).join("");
+
+        listEl.querySelectorAll(".fch-notif-page-card").forEach((card, idx) => {
+          const item = items[idx];
+          card.querySelector("h3").textContent = item.title || "New Course Available";
+          card.querySelector("p").textContent = item.body || "";
+        });
+
+        listEl.querySelectorAll("[data-view-notif]").forEach((a) => {
+          a.addEventListener("click", () => window.FCHPush.markNotificationRead(a.getAttribute("data-view-notif")));
+        });
+        listEl.querySelectorAll("[data-read-notif]").forEach((b) => {
+          b.addEventListener("click", () => window.FCHPush.markNotificationRead(b.getAttribute("data-read-notif")));
+        });
+        listEl.querySelectorAll("[data-del-notif]").forEach((b) => {
+          b.addEventListener("click", () => window.FCHPush.deleteLocalNotification(b.getAttribute("data-del-notif")));
+        });
+      }
+
+      if (pushBtn) {
+        pushBtn.addEventListener("click", async () => {
+          if (!window.FCHPush) return;
+          const active = "Notification" in window && Notification.permission === "granted" && Boolean(localStorage.getItem("fch_fcm_token"));
+          if (active) {
+            await window.FCHPush.disablePushNotifications();
+            if (statusEl) {
+              statusEl.textContent = "Push notifications disabled for this browser.";
+              statusEl.style.display = "block";
+            }
+          } else {
+            const res = await window.FCHPush.enablePushNotifications();
+            if (statusEl) {
+              statusEl.textContent = res.ok ? "Push notifications enabled!" : res.message;
+              statusEl.style.display = "block";
+            }
+          }
+          syncPushBtn();
+        });
+      }
+
+      if (markAllBtn) {
+        markAllBtn.addEventListener("click", () => {
+          if (window.FCHPush) window.FCHPush.markAllNotificationsRead();
+        });
+      }
+
+      window.addEventListener("fch:notifications-updated", renderPageNotifications);
+      setTimeout(renderPageNotifications, 150);
+    });
+  </script>
+  <script src="../js_files/announcements.js" type="module"></script>
+  <script src="../js_files/feedback.js" type="module"></script>
+</body>
+</html>
